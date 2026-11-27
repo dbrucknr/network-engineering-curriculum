@@ -40,12 +40,17 @@ containerlab destroy --cleanup      # ...and delete the generated clab-lab00/ di
 The vendor routers take about 1–2 minutes to finish booting after `deploy` returns.
 If SSH is refused, wait a bit and try again.
 
-## What you'll learn
+## Before you start
 
-- What containerlab actually builds: containers, network namespaces, and veth "cables"
-- The three styles of interface naming you'll meet (`eth1`, `ethernet-1/1`, `Ethernet1`)
-- The everyday Linux networking commands: `ip`, `ss`, `ping`, `tcpdump`
-- How to capture traffic and open it in Wireshark
-- What survives a `destroy` and what doesn't
+Read the primer, **How h1 reaches h2** ([`docs/primer.html`](../../docs/primer.html), open it
+with `xdg-open docs/primer.html` from the repo root). It explains every term used in this lab.
+
+## What you'll do
+
+- Start the lab and get into every node
+- Find both ends of a virtual cable
+- Give two hosts addresses and ping across the cable, and prove the ping used it
+- Capture the ping with tcpdump and identify each packet
+- Unplug the cable and restart the lab, to see what failure and forgetting look like
 
 Now open [EXERCISES.md](EXERCISES.md).

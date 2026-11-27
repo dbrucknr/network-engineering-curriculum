@@ -8,16 +8,20 @@ Every module pairs concepts with a hands-on containerlab lab.
 
 ## How to use this curriculum
 
+**Start here:** read the primer, [`docs/primer.html`](docs/primer.html) ("How h1 reaches h2"),
+before Lab 00. It explains the handful of ideas every lab depends on.
+
 **The loop for every module:**
 
 1. **Read**: work through the concepts and the suggested reading.
-2. **Build**: deploy the lab and do the exercises yourself. Use the hints only when you're stuck.
+2. **Build**: deploy the lab and work through the exercises. Early labs show you each
+   command and its output first, then give you a variation to try yourself.
 3. **Observe**: capture packets (`tcpdump` / Wireshark) for anything you configured.
    Seeing the protocol on the wire is what makes it stick.
 4. **Break**: deliberately misconfigure things and diagnose the symptoms.
    Troubleshooting is most of the real job.
-5. **Explain**: write a short summary in the lab's `notes.md`, as if you were teaching
-   it to someone else. If you can't explain it, go back to step 1.
+5. **Record**: fill in the lab's `notes.md`, especially the "What confused me" parts. From
+   Module 3 on, you'll also write short explanations in your own words.
 6. **Checkpoint**: you're done when you can meet every "Done when" item *without notes*.
 
 **Pacing:** the time estimates assume roughly 5–8 hours/week. Spend longer if you need to.

@@ -1,193 +1,384 @@
 # Lab 00: Exercises
 
-Work through these in order. Try each one before opening a hint, and open the hints
-one at a time. Write down what you discover in `notes.md` as you go.
+**Before you start:** read the primer, *How h1 reaches h2*. It's in this repo at
+[`docs/primer.html`](../../docs/primer.html): open it in a browser with
+`xdg-open docs/primer.html` from the repo root. Every exercise below points to the
+primer section that explains it.
+
+## How each exercise works
+
+1. **Watch.** You get the exact command, real output from this lab, and what to look at.
+   Run the same command yourself and compare. Your numbers (indexes, MACs, management
+   IPs) will be different, but the shape will match.
+2. **Your turn.** A small variation for you to do, with a description of what success looks like.
+3. **Check.** One question, with exactly where in the output to find the answer.
+   Write the answer in `notes.md`.
+
+If your output doesn't look like what's described, that's useful information.
+Write down what you saw and ask.
 
 ---
 
-## 1. Deploy and look around
+## Exercise 1: Deploy the lab
 
-Deploy the lab, then answer these questions:
+**Goal:** start the lab and find out what was created.
 
-1. How many containers were created, and what are they named?
-2. What management IP did each node get?
-3. What new directory appeared next to `topology.clab.yml`? Look inside it. What do
-   you think `ansible-inventory.yml` and `topology-data.json` are for?
+### Watch
 
-<details><summary>Hint 1</summary>
+From this directory (`labs/00-orientation/`):
 
-`containerlab deploy` prints a table when it finishes. `containerlab inspect` prints it again any time.
-</details>
+```bash
+containerlab deploy
+```
 
-<details><summary>Hint 2</summary>
+It finishes with a table like this one (trimmed):
 
-`docker ps` shows the same containers from Docker's point of view. containerlab is
-"just" orchestrating Docker plus some Linux networking.
-</details>
+```
+│ clab-lab00-ceos │ arista_ceos                 │ running │ 172.20.20.2 │
+│ clab-lab00-h1   │ linux                       │ running │ 172.20.20.3 │
+│ clab-lab00-h2   │ linux                       │ running │ 172.20.20.4 │
+│ clab-lab00-srl  │ nokia_srlinux               │ running │ 172.20.20.5 │
+```
 
----
+What to look at:
+- **Column 1, Name.** Each node is a Docker container named `clab-<lab name>-<node name>`.
+  You'll type these names a lot.
+- **Column 2, Kind/Image.** What kind of device it is. `linux` = a plain Linux host,
+  `nokia_srlinux` and `arista_ceos` = router/switch operating systems from two vendors.
+- **Column 4, IPv4 address.** Each node's **management** address. That's the network
+  *you* use to reach the nodes, not the lab network. (Primer §1)
 
-## 2. Get into every node
+containerlab also created a directory called `clab-lab00/`. It holds containerlab's working
+files: inventory files for automation tools (Module 9) and each router's saved configuration.
+You don't need to open it now.
 
-Get a shell or CLI on all four nodes. On each one, find the name of the interface that
-connects to its neighbor, and check whether it's up.
+### Your turn
 
-<details><summary>Hint 1: Linux hosts</summary>
+Run `containerlab inspect`. It prints the same table again, so you can use it any time.
 
-`ip link show` (or the short form `ip -br link`)
-</details>
+### Check
 
-<details><summary>Hint 2: SR Linux</summary>
-
-`show interface brief`. Notice that the topology file says `e1-1` but the CLI says `ethernet-1/1`.
-Type `quit` to leave.
-</details>
-
-<details><summary>Hint 3: cEOS</summary>
-
-`show interfaces status`. Here it's `Ethernet1`, even though the topology file says `eth1`.
-</details>
-
-**Takeaway:** every vendor names interfaces differently. containerlab translates between them
-for you. You'll see the same physical concept under three names.
+What is h2's management IP? *(Column 4, row `clab-lab00-h2`.)*
 
 ---
 
-## 3. The "cable" is a veth pair
+## Exercise 2: Get into each node
 
-A veth pair is two virtual network interfaces joined back-to-back: whatever goes in one
-end comes out the other. It's the software version of a patch cable. Each end lives in
-a different container's network namespace (its own isolated network stack).
+**Goal:** open a shell on each node and see its interfaces. (Primer §2)
 
-**Task:** prove that h1's `eth1` and h2's `eth1` are two ends of the same cable.
+### Watch
 
-<details><summary>Hint 1</summary>
+On the Linux hosts, `docker exec` starts a shell inside the container:
 
-Run `ip -d link show eth1` on both hosts. Look at the `eth1@ifNN` part and the line that says `veth`.
-</details>
+```bash
+docker exec -it clab-lab00-h1 zsh
+```
 
-<details><summary>Hint 2</summary>
+Your prompt changes to `h1 ~`, meaning you're inside h1. Now list its interfaces:
 
-`eth1@if23` means "my peer is interface index 23 in another namespace". Every interface
-has an index (the number at the start of each line). Compare h1's peer index with h2's own
-index for `eth1`, and the other way around.
-</details>
+```
+h1 ~ ip -br link
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+eth0@if41        UP             56:1e:ae:c3:a3:4e <BROADCAST,MULTICAST,UP,LOWER_UP>
+eth1@if45        UP             aa:c1:ab:6a:fb:98 <BROADCAST,MULTICAST,UP,LOWER_UP>
+```
 
-**Bonus (needs sudo):** from the host, `ip netns list` shows the namespaces containerlab
-created. Run `! sudo ip netns exec clab-lab00-h1 ip -br link` in the Claude prompt, or
-without the `!` in your own terminal. That runs a command *in h1's network stack*
-without entering the container.
+What to look at:
+- **Column 1, the interface names.** `lo` = the machine talking to itself. `eth0` = the
+  management network. `eth1` = the lab cable. Ignore the `@if…` part until Exercise 3.
+- **Column 2, the state.** `UP` means switched on and connected.
+
+Type `exit` to leave h1.
+
+### Your turn
+
+1. Do the same for **h2**. You should see the same three interface names.
+2. Get into the **SR Linux** router. It uses SSH instead of `docker exec`:
+   ```bash
+   ssh admin@clab-lab00-srl        # password: NokiaSrl1!
+   ```
+   Then run `show interface brief`. Find the row for `ethernet-1/1`: that's its lab cable.
+   Type `quit` to leave.
+3. Get into the **cEOS** router:
+   ```bash
+   ssh admin@clab-lab00-ceos       # password: admin
+   ```
+   Then run `show interfaces status`. Find the row for `Et1`. Type `exit` to leave.
+
+Every vendor names interfaces differently, even though they're the same idea:
+
+| Node | Name in the topology file | Name inside the device |
+|---|---|---|
+| h1, h2 (Linux) | `eth1` | `eth1` |
+| srl (Nokia) | `e1-1` | `ethernet-1/1` |
+| ceos (Arista) | `eth1` | `Ethernet1` (shown as `Et1`) |
+
+### Check
+
+Is the lab interface up on all four nodes? *(Linux: column 2 of `ip -br link`. SR Linux:
+the "Oper State" column. cEOS: the "Status" column, where `connected` means up.)*
 
 ---
 
-## 4. Make h1 talk to h2
+## Exercise 3: Find both ends of the cable
 
-Right now h1 and h2 are cabled together but have no IP addresses on `eth1`.
+**Goal:** see for yourself that h1's `eth1` and h2's `eth1` are two ends of one cable.
+(Primer §3: read this one first, it explains veth pairs.)
 
-**Task:** give them addresses so that `ping` works from h1 to h2 over `eth1`. You don't
-need to understand subnets yet (that's Module 2). Put both in `192.168.0.0/24`.
+### Watch
 
-<details><summary>Hint 1</summary>
+You can run a single command inside a node from your own terminal, without opening a
+shell, by putting it after `docker exec <name>`:
 
-The command family is `ip addr ...`. Each host needs a *different* address in the same range.
-</details>
+```
+$ docker exec clab-lab00-h1 ip -d link show eth1
+44: eth1@if45: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 ...
+    link/ether aa:c1:ab:6a:fb:98 brd ff:ff:ff:ff:ff:ff ...
+    veth ...
+```
 
-<details><summary>Hint 2</summary>
+What to look at, **only the first line**:
+- `44:` is **this interface's own number**.
+- `@if45` is **the number of the other end of the cable**.
 
-`ip addr add 192.168.0.1/24 dev eth1` on h1. What would you run on h2?
-</details>
+```
+$ docker exec clab-lab00-h2 ip -d link show eth1
+45: eth1@if44: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 ...
+```
 
-<details><summary>Hint 3</summary>
+h2's interface *is* number 45, and it says its other end is number 44, which is h1's. They
+point at each other, so they're the same cable. Everything after the first line can be
+ignored for this exercise.
 
-Verify with `ip -br addr`, then `ping -c 3 192.168.0.2` from h1. Then look at
-`ip route`: a new route appeared by itself. Why do you think that is?
-</details>
+### Your turn
+
+Run both commands yourself and fill in this table in `notes.md` with **your** numbers
+(they'll be different from 44 and 45):
+
+| | Own number (start of line) | Other end (after `@if`) |
+|---|---|---|
+| h1 eth1 | | |
+| h2 eth1 | | |
+
+You've succeeded if each row's "other end" equals the other row's "own number."
+
+### Check
+
+In your table, which two cells hold the same number? Draw arrows between them if it helps.
 
 ---
 
-## 5. Watch the packets
+## Exercise 4: Give the hosts addresses and ping
 
-This is the most important skill in the whole curriculum.
+**Goal:** make h1 and h2 talk across the lab cable. (Primer §5 and §6)
 
-**Task A:** on h2, run a live capture on `eth1` while h1 pings it. Use `-nn` (don't
-resolve names) and `-e` (show MAC addresses).
+### Watch: h1 before
 
-<details><summary>Hint</summary>
+```
+h1 ~ ip -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+eth0@if41        UP             172.20.20.3/24 3fff:172:20:20::3/64 fe80::.../64
+eth1@if45        UP             fe80::a8c1:abff:fe6a:fb98/64
+```
 
-Terminal 1: `docker exec -it clab-lab00-h2 tcpdump -nn -e -i eth1`
-Terminal 2: ping from h1. Press Ctrl+C to stop the capture.
+`eth1` has only a `fe80::` address. That's IPv6, created automatically, and you can ignore it.
+There's no `192.168.…` address yet.
 
-You'll see more than just ICMP (ping). Note anything that isn't ICMP and write it in
-`notes.md`. You'll understand it in Lab 01.
-</details>
+```
+h1 ~ ip route
+default via 172.20.20.1 dev eth0
+172.20.20.0/24 dev eth0 proto kernel scope link src 172.20.20.3
+```
 
-**Task B:** save a capture to a `.pcap` file and open it in Wireshark on your desktop.
+Two routes, both through `eth0`. **Nothing mentions eth1**, so right now h1 has no way to
+send anything out of its lab cable.
 
-<details><summary>Hint 1</summary>
+### Watch: add an address to h1
 
-`tcpdump -w /tmp/ping.pcap -i eth1` inside h2, then `docker cp clab-lab00-h2:/tmp/ping.pcap .`
-</details>
+```
+h1 ~ ip addr add 192.168.0.1/24 dev eth1
+```
 
-<details><summary>Hint 2: live capture straight into Wireshark</summary>
+Read it as: *"add the address 192.168.0.1, on a /24 network, to the interface eth1."*
 
+```
+h1 ~ ip -br addr show eth1
+eth1@if45        UP             192.168.0.1/24 fe80::a8c1:abff:fe6a:fb98/64
+
+h1 ~ ip route
+default via 172.20.20.1 dev eth0
+172.20.20.0/24 dev eth0 proto kernel scope link src 172.20.20.3
+192.168.0.0/24 dev eth1 proto kernel scope link src 192.168.0.1     ← new
+```
+
+What to look at:
+- The address now appears on `eth1`.
+- **A third route appeared, and you didn't add it.** `proto kernel` means Linux added it
+  itself. Because you said h1's network is `192.168.0.0/24`, Linux concluded "every
+  192.168.0.x address is reachable directly out of eth1." (Primer §6)
+
+### Watch: a ping that fails, and why
+
+h2 doesn't have an address yet. Watch what happens if h1 pings it anyway:
+
+```
+h1 ~ ping -c 2 192.168.0.2
+2 packets transmitted, 0 received, 100% packet loss
+
+h1 ~ ip neigh show dev eth1
+192.168.0.2 INCOMPLETE
+```
+
+h1 asked the cable "who has 192.168.0.2?" and nobody answered. `INCOMPLETE` means
+"I asked for this MAC address but never got one." (Primer §7)
+
+### Your turn
+
+1. **On h2**, add the address `192.168.0.2/24` to `eth1`. Use the h1 command as your template.
+2. **On h2**, run `ip -br addr show eth1`. You should see `192.168.0.2/24` and **only**
+   that `192.168.…` address. If you see two, one was added by mistake, so ask.
+3. **On h2**, run `ip route`. You should see a new `192.168.0.0/24 dev eth1` line ending in
+   `src 192.168.0.2`.
+4. **On h1**, ping **h2's** address:
+   ```
+   h1 ~ ping -c 3 192.168.0.2
+   ```
+   You should see `3 received`. (If the first one fails and the rest succeed, that's fine:
+   the first ping was waiting for ARP.)
+
+> **The most common mistake** is pinging *your own* address, `192.168.0.1` from h1. It
+> always works, because the packet never leaves the machine. Check with
+> `ip route get <address>`: if it says `local … dev lo`, you're pinging yourself.
+
+### Check
+
+On **h2**, run `ip route get 192.168.0.1`. Which interface does it say? *(The word after
+`dev`.)* It should be `eth1`. Then run `ip route get 192.168.0.2` on h2. What's different, and why?
+
+---
+
+## Exercise 5: Watch the packets on the cable
+
+**Goal:** see the actual frames a ping puts on the cable. (Primer §8: read this section first.)
+
+### Watch
+
+You need two terminals.
+
+**Terminal 1:** start a capture on h2's lab interface:
+```bash
+docker exec -it clab-lab00-h2 tcpdump -nn -e -i eth1
+```
+
+**Terminal 2:** on h1, make it forget h2's MAC address, then send exactly one ping:
+```bash
+docker exec clab-lab00-h1 sh -c 'ip neigh flush dev eth1; ping -c 1 192.168.0.2'
+```
+
+Terminal 1 shows (lengths trimmed):
+```
+aa:c1:ab:6a:fb:98 > ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806): Request who-has 192.168.0.2 tell 192.168.0.1
+aa:c1:ab:62:bf:99 > aa:c1:ab:6a:fb:98, ethertype ARP (0x0806): Reply 192.168.0.2 is-at aa:c1:ab:62:bf:99
+aa:c1:ab:6a:fb:98 > aa:c1:ab:62:bf:99, ethertype IPv4 (0x0800): 192.168.0.1 > 192.168.0.2: ICMP echo request
+aa:c1:ab:62:bf:99 > aa:c1:ab:6a:fb:98, ethertype IPv4 (0x0800): 192.168.0.2 > 192.168.0.1: ICMP echo reply
+```
+
+What to look at, one line per step in the primer's ping diagram:
+1. h1's MAC `>` **everyone** (`ff:ff:ff:ff:ff:ff`): the ARP question.
+2. h2's MAC `>` h1's MAC: the ARP answer, containing h2's MAC.
+3. h1 `>` h2: the ping (`ICMP echo request`).
+4. h2 `>` h1: the reply (`ICMP echo reply`).
+
+Press Ctrl+C in Terminal 1 to stop the capture.
+
+### Your turn
+
+Do it **the other way round**: capture on **h1**, and have **h2** flush its neighbor table
+and ping h1 (`192.168.0.1`).
+
+Before you run it, fill in your prediction in `notes.md`: what will the source MAC of the
+**first** line be, and what will the destination MAC be? Then run it and compare.
+
+### Check
+
+In your capture, which line contains **h2's** MAC address as the destination for the first
+time, and why does that line come after the ARP lines? *(Look at the right-hand MAC address on each line.)*
+
+### Optional: open it in Wireshark
+
+Wireshark shows the same capture in a point-and-click window, with each layer expandable.
 ```bash
 docker exec clab-lab00-h2 tcpdump -U -nni eth1 -w - | wireshark -k -i -
 ```
-(Install Wireshark first if needed: `sudo apt install wireshark`.)
-</details>
-
-In Wireshark, click a packet and expand each layer in the middle pane: Ethernet, IP, ICMP.
-That stack of nested headers is called *encapsulation*, and it's the subject of Module 1.
+(Install it first if needed: `sudo apt install wireshark`.) Click a ping packet and expand
+"Ethernet II", then "Internet Protocol", then "ICMP". Those are the three nested boxes from
+the primer's encapsulation picture.
 
 ---
 
-## 6. The Linux toolbox
+## Exercise 6: Break it and see what happens
 
-On h1, run each of these and write one sentence in `notes.md` on what it shows:
+**Goal:** learn what failure looks like, so you can recognize it later.
 
-| Command | Shows |
-|---|---|
-| `ip -br addr` | ? |
-| `ip -br link` | ? |
-| `ip route` | ? |
-| `ip neigh` | ? |
-| `ss -tulpn` | ? |
+### Watch: unplug the cable
 
-You'll use these constantly. `ip neigh` will be the star of Lab 01.
+```
+h1 ~ ip link set eth1 down
+```
 
----
+This turns off h1's end of the cable, like pulling the plug. Now look at **both** ends:
 
-## 7. Break it
+```
+h1 ~ ip -br link show eth1
+eth1@if45        DOWN           aa:c1:ab:6a:fb:98 <BROADCAST,MULTICAST>
 
-1. On h1, run `ip link set eth1 down`. What does h2's `eth1` report now? Why does h2
-   notice anything at all? (Think about what a real cable unplug looks like from the
-   other end.)
-2. Run `containerlab destroy`, then `containerlab deploy` again. Are your IP addresses
-   from exercise 4 still there? What about any config you changed on srl or ceos?
-3. Now run `containerlab destroy --cleanup` and deploy again. What's different?
+h2 ~ ip -br link show eth1
+eth1@if44        DOWN           aa:c1:ab:62:bf:99 <NO-CARRIER,BROADCAST,MULTICAST,UP>
+```
 
-<details><summary>Hint for 2</summary>
+What to look at:
+- h1 says `DOWN`, because you turned it off.
+- h2 also says `DOWN`, even though nobody touched h2. Inside the angle brackets it says
+  `UP` (h2's side is switched on) **and** `NO-CARRIER`, meaning "nothing on the other end."
+  It's the same as a real network port when you unplug the cable at the far end.
 
-Linux host config made with `ip` commands lives only in memory. Where would you need to
-put it for it to survive? Look at the topology file for Lab 01 for one answer (`exec:`).
-</details>
+### Your turn
 
-<details><summary>Hint for 2 and 3: vendor routers</summary>
+1. With h1's `eth1` still down, ping h1 from h2. You should see `100% packet loss`.
+2. Turn it back on: `ip link set eth1 up` on h1. Check h2's `ip -br link show eth1` again.
+   It should say `UP`, and `NO-CARRIER` should be gone.
+3. Ping again. It should work.
 
-Network devices separate *running* config (live, in memory) from *startup* config
-(saved, loaded at boot). A change only survives a restart once you save it: `save startup`
-on SR Linux, `write memory` on cEOS. containerlab keeps the saved startup config in the
-`clab-lab00/` directory. So what do you think `--cleanup` does to it?
-</details>
+### Watch: what a restart forgets
+
+The addresses you added with `ip addr add` live only in memory. Restart the lab:
+```bash
+containerlab destroy
+containerlab deploy
+```
+Then run `ip -br addr show eth1` on h1. The `192.168.0.1/24` address is **gone**. When a
+container restarts, its network settings start from scratch. (Lab 01 adds addresses
+automatically on every deploy, using the topology file.)
+
+Vendor routers behave differently. Their settings survive a restart **if you saved them**
+(`save startup` on SR Linux, `write memory` on cEOS). containerlab keeps saved settings in
+the `clab-lab00/` directory. `containerlab destroy --cleanup` deletes that directory too, so
+`--cleanup` means "start completely fresh."
+
+### Check
+
+After the restart, which routes does h1's `ip route` show? Compare with the
+"h1 before" output at the start of Exercise 4.
 
 ---
 
 ## Done when
 
-Check these against Module 0 in `CURRICULUM.md`:
+You can do each of these without looking at this file (looking at the primer's cheat sheet is fine):
 
-- [ ] You can deploy, inspect, and destroy a lab from memory.
-- [ ] You can explain what a veth pair is and how containerlab wires two nodes together.
-- [ ] You can run tcpdump on a lab link and save a `.pcap` to open in Wireshark.
+- [ ] Deploy, inspect, and destroy the lab.
+- [ ] Show that two interfaces are the two ends of one cable, using their index numbers.
+- [ ] Give two hosts addresses, ping across the cable, and prove the ping used `eth1`.
+- [ ] Capture a ping with tcpdump and point out the ARP question, the ARP answer, the ping, and the reply.
 
-When you're done, `containerlab destroy --cleanup` and move on to Lab 01.
+When you're done: `containerlab destroy --cleanup`, then on to Lab 01.

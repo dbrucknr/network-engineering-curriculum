@@ -1,78 +1,81 @@
 # Lab 00: My Notes
 
-> Section numbers match `EXERCISES.md`. Paste real command output, since it's more
-> useful later than a description. Fill in "Why" even when you got it right.
+> One section per exercise. Fill in the blanks, and paste output where asked.
+> "What confused me" is the most useful part: write anything you didn't follow,
+> even if it seems small, and ask about it.
 
-## 1. Deploy and look around
+## Exercise 1: Deploy the lab
 
-**Containers created and their names:**
+h2's management IP:
 
-**Management IPs:**
+What confused me:
 
-**What's in the generated `clab-lab00/` directory, and what I think it's for:**
+## Exercise 2: Get into each node
 
-## 2. Get into every node
+| Node | Lab interface name | Up? |
+|---|---|---|
+| h1 | | |
+| h2 | | |
+| srl | | |
+| ceos | | |
 
-| Node | How I got in | Interface name for the link | Up? |
-|---|---|---|---|
-| h1 | | | |
-| h2 | | | |
-| srl | | | |
-| ceos | | | |
+What confused me:
 
-## 3. The "cable" is a veth pair
+## Exercise 3: Find both ends of the cable
 
-**Evidence that h1:eth1 and h2:eth1 are the same cable:**
+| | Own number (start of line) | Other end (after `@if`) |
+|---|---|---|
+| h1 eth1 | | |
+| h2 eth1 | | |
 
-```
-(paste ip -d link output from both hosts)
-```
+Which two cells hold the same number:
 
-**In my own words, a veth pair is:**
+What confused me:
 
-## 4. Make h1 talk to h2
+## Exercise 4: Give the hosts addresses and ping
 
-**Commands I ran:**
-
-```
-```
-
-**The route that appeared by itself, and why I think it appeared:**
-
-## 5. Watch the packets
-
-**Packets I saw that weren't ICMP (revisit after Lab 01):**
+h2's `ip route` after adding its address:
 
 ```
 (paste)
 ```
 
-**What I saw when I expanded the layers in Wireshark:**
+`ip route get 192.168.0.1` on h2 says `dev`:
 
-## 6. The Linux toolbox
+`ip route get 192.168.0.2` on h2: what's different, and why:
 
-| Command | What it shows |
-|---|---|
-| `ip -br addr` | |
-| `ip -br link` | |
-| `ip route` | |
-| `ip neigh` | |
-| `ss -tulpn` | |
+What confused me:
 
-## 7. Break it
+## Exercise 5: Watch the packets on the cable
 
-**1. h1's eth1 down. What h2 reported, and why it noticed:**
+**Prediction** (capturing on h1 while h2 pings h1):
+- Source MAC of the first line:
+- Destination MAC of the first line:
 
-**2. After destroy/deploy, what survived and what didn't:**
+**Actual capture:**
 
-**3. What `--cleanup` changed:**
+```
+(paste)
+```
 
-## Done-when self-check
+First line with h2's MAC as the destination, and why it comes after the ARP lines:
 
-In my own words, without looking anything up:
+What confused me:
 
-**How containerlab wires two nodes together:**
+## Exercise 6: Break it and see what happens
 
-**How I'd capture a link to a `.pcap`:**
+h2's `ip -br link show eth1` while h1's end was down:
 
-## Questions / things to revisit
+```
+(paste)
+```
+
+h1's routes after the restart:
+
+```
+(paste)
+```
+
+What confused me:
+
+## Questions to ask

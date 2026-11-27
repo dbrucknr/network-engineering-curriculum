@@ -1,0 +1,701 @@
+<title>How h1 Reaches h2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+/* Layout: one reading column (~68ch); terminal output and diagrams break out slightly wider.
+   Colors encode network layers consistently: teal = Ethernet/MAC (layer 2), amber = IP (layer 3), violet = ICMP/ping. */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --term: #eaeff4;
+  --ink: #16202a;
+  --muted: #56636f;
+  --line: #d3dbe3;
+  --accent: #1d5bb8;
+  --l2: #0b7a72;
+  --l2-soft: #d9f0ed;
+  --l3: #a35f00;
+  --l3-soft: #f8ead3;
+  --l4: #6a4cc0;
+  --l4-soft: #e9e3f8;
+  --mgmt: #7b8794;
+  --ok: #1d7a3a;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10151b; --surface: #171f28; --term: #0b1016; --ink: #e2e8ee; --muted: #98a5b2; --line: #2a3541;
+    --accent: #79a8ff; --l2: #45c4b9; --l2-soft: #12302e; --l3: #f0a948; --l3-soft: #33260f;
+    --l4: #ab96f2; --l4-soft: #261f3d; --mgmt: #7f8c99; --ok: #5cc27a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10151b; --surface: #171f28; --term: #0b1016; --ink: #e2e8ee; --muted: #98a5b2; --line: #2a3541;
+  --accent: #79a8ff; --l2: #45c4b9; --l2-soft: #12302e; --l3: #f0a948; --l3-soft: #33260f;
+  --l4: #ab96f2; --l4-soft: #261f3d; --mgmt: #7f8c99; --ok: #5cc27a; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.62;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 4rem;
+}
+.wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 3.5rem; }
+.col { max-width: 68ch; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 2.9rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.01em; }
+h3 { font-size: 1.1rem; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--accent); }
+code, kbd, pre { font-family: var(--font-mono); }
+:not(pre) > code { font-size: 0.88em; background: var(--term); padding: 0.1em 0.35em; border-radius: 4px; }
+section { display: flex; flex-direction: column; gap: 1.1rem; scroll-margin-top: 1rem; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.15rem; color: var(--muted); }
+
+/* Hero */
+header.hero { padding-top: 3.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.hero .term-line { font-family: var(--font-mono); font-size: 0.95rem; color: var(--muted); }
+.hero .term-line b { color: var(--ink); font-weight: 500; }
+
+/* Table of contents */
+nav.toc { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-block: 1rem; }
+nav.toc ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.35rem 1.5rem; counter-reset: toc; }
+nav.toc li { counter-increment: toc; font-size: 0.95rem; }
+nav.toc li::before { content: counter(toc); font-family: var(--font-mono); color: var(--muted); display: inline-block; width: 1.6rem; }
+nav.toc a { color: var(--ink); text-decoration: none; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); text-decoration: underline; }
+
+/* Section numbers: the order is real, each section builds on the last */
+.sec-head { display: flex; gap: 0.9rem; align-items: baseline; }
+.sec-num { font-family: var(--font-mono); font-size: 1rem; color: var(--accent); font-weight: 600; flex: none; }
+
+/* Layer chips */
+.chip { font-family: var(--font-mono); font-size: 0.8em; padding: 0.05em 0.45em; border-radius: 4px; white-space: nowrap; }
+.chip.l2 { color: var(--l2); background: var(--l2-soft); }
+.chip.l3 { color: var(--l3); background: var(--l3-soft); }
+.chip.l4 { color: var(--l4); background: var(--l4-soft); }
+
+/* Annotated terminal output */
+.anno { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.anno .cmd { font-family: var(--font-mono); font-size: 0.85rem; padding: 0.55rem 0.9rem; border-bottom: 1px solid var(--line); color: var(--muted); }
+.anno .cmd b { color: var(--ink); font-weight: 600; }
+.anno pre { margin: 0; padding: 0.9rem; background: var(--term); font-size: 0.84rem; line-height: 1.7; overflow-x: auto; white-space: pre; }
+.anno pre .dim { color: var(--muted); opacity: 0.75; }
+.m { border-radius: 3px; padding: 0 0.15em; font-weight: 600; }
+.m.l2 { color: var(--l2); background: var(--l2-soft); }
+.m.l3 { color: var(--l3); background: var(--l3-soft); }
+.m.l4 { color: var(--l4); background: var(--l4-soft); }
+.m.ac { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.n { font-family: var(--font-body); font-size: 0.68rem; font-weight: 700; vertical-align: super; color: var(--accent); margin-left: 1px; }
+.callouts { list-style: none; margin: 0; padding: 0.9rem; display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.95rem; }
+.callouts li { display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.4rem; min-width: 0; }
+.callouts li > span:first-child { font-weight: 700; color: var(--accent); font-size: 0.85rem; padding-top: 0.12rem; }
+.callouts li.ignore { color: var(--muted); }
+.tag-ignore { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; border: 1px solid var(--line); border-radius: 4px; padding: 0 0.35em; margin-right: 0.3em; color: var(--muted); white-space: nowrap; }
+
+/* Figures */
+figure { margin: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.fig-box { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; overflow-x: auto; }
+.fig-box svg { display: block; width: 100%; min-width: 560px; height: auto; color: var(--ink); font-family: var(--font-body); }
+figcaption { font-size: 0.9rem; color: var(--muted); max-width: 68ch; }
+svg .lbl { font-size: 13px; fill: currentColor; }
+svg .lbl-sm { font-size: 11.5px; fill: var(--muted); }
+svg .lbl-b { font-size: 14px; font-weight: 600; fill: currentColor; }
+svg .mono { font-family: var(--font-mono); }
+svg .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+svg .port { fill: var(--surface); stroke: currentColor; stroke-width: 1.5; }
+svg .cable { stroke: var(--accent); stroke-width: 5; stroke-linecap: round; fill: none; }
+svg .mg { stroke: var(--mgmt); stroke-width: 2; stroke-dasharray: 5 4; fill: none; }
+svg .mgbar { fill: var(--term); stroke: var(--mgmt); stroke-width: 1.5; }
+svg .t-accent { fill: var(--accent); }
+svg .t-l2 { fill: var(--l2); }
+svg .t-l3 { fill: var(--l3); }
+svg .t-l4 { fill: var(--l4); }
+svg .t-mgmt { fill: var(--mgmt); }
+svg .s-l2 { stroke: var(--l2); stroke-width: 2; fill: none; }
+svg .s-l4 { stroke: var(--l4); stroke-width: 2; fill: none; }
+svg .life { stroke: var(--line); stroke-width: 2; stroke-dasharray: 2 5; }
+svg .step { fill: var(--accent); }
+svg .step-t { font-size: 11px; font-weight: 700; fill: var(--surface); }
+svg .note { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+
+/* Callout boxes */
+.aside { border-left: 3px solid var(--accent); background: var(--surface); padding: 0.85rem 1rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.97rem; }
+.aside strong:first-child { font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.aside.swe { border-left-color: var(--l4); }
+.aside.swe strong:first-child { color: var(--l4); }
+
+/* Address anatomy */
+.addr-anatomy { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: stretch; font-family: var(--font-mono); }
+.addr-part { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.6rem 0.9rem; border-radius: 6px; }
+.addr-part .big { font-size: 1.5rem; font-weight: 600; }
+.addr-part .small { font-family: var(--font-body); font-size: 0.8rem; }
+.addr-part.net { background: var(--l3-soft); color: var(--l3); }
+.addr-part.host { background: var(--surface); border: 1.5px dashed var(--l3); color: var(--l3); }
+.addr-part.prefix { background: var(--term); color: var(--ink); }
+
+/* Tables */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+th, td { text-align: left; padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--term); }
+tr:last-child td { border-bottom: 0; }
+td code { white-space: nowrap; }
+
+/* Route lookup tool */
+.tool { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1.1rem; display: flex; flex-direction: column; gap: 1rem; }
+.tool-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.tool label { font-weight: 600; font-size: 0.95rem; }
+.tool input { font-family: var(--font-mono); font-size: 1rem; padding: 0.45rem 0.6rem; border: 1.5px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); width: 13rem; max-width: 100%; }
+.tool input:focus-visible, .presets button:focus-visible, nav.toc a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.presets { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.presets button { font-family: var(--font-mono); font-size: 0.82rem; padding: 0.3rem 0.6rem; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.presets button:hover { border-color: var(--accent); color: var(--accent); }
+.bits { font-family: var(--font-mono); font-size: 0.82rem; overflow-x: auto; display: flex; flex-direction: column; gap: 0.25rem; padding: 0.7rem; background: var(--term); border-radius: 6px; }
+.bits .row { white-space: pre; }
+.bits .hit { color: var(--l3); font-weight: 600; }
+.bits .miss { color: #c0392b; font-weight: 600; text-decoration: underline; }
+.bits .rest { color: var(--muted); }
+.rt td.result { font-weight: 600; }
+.rt tr.win { background: var(--l3-soft); }
+.rt tr.win td:first-child::before { content: "▶ "; color: var(--l3); }
+.rt .yes { color: var(--ok); }
+.rt .no { color: var(--muted); }
+.verdict { font-size: 1.05rem; }
+.verdict b { font-family: var(--font-mono); }
+.err { color: #c0392b; font-size: 0.9rem; }
+
+/* Encapsulation */
+.encap { font-family: var(--font-mono); font-size: 0.82rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.layer { border-radius: 8px; padding: 0.55rem; display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: stretch; min-width: 0; }
+.layer > .name { width: 100%; font-family: var(--font-body); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.layer.l2 { background: var(--l2-soft); border: 1.5px solid var(--l2); color: var(--l2); }
+.layer.l3 { background: var(--l3-soft); border: 1.5px solid var(--l3); color: var(--l3); flex: 1 1 280px; }
+.layer.l4 { background: var(--l4-soft); border: 1.5px solid var(--l4); color: var(--l4); flex: 1 1 180px; }
+.field { background: var(--surface); border-radius: 5px; padding: 0.3rem 0.5rem; display: flex; flex-direction: column; color: var(--ink); min-width: 0; }
+.field small { font-family: var(--font-body); color: var(--muted); font-size: 0.72rem; }
+
+/* Steps list */
+ol.steps { margin: 0; padding-left: 1.4rem; display: flex; flex-direction: column; gap: 0.6rem; }
+ol.steps li::marker { font-family: var(--font-mono); color: var(--accent); font-weight: 600; }
+
+footer { border-top: 1px solid var(--line); padding-top: 1.5rem; color: var(--muted); font-size: 0.95rem; display: flex; flex-direction: column; gap: 0.6rem; }
+
+@media (max-width: 520px) {
+  body { font-size: 16px; }
+  .sec-head { flex-direction: column; gap: 0.2rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">Network engineering curriculum · Primer, read before Lab 00</span>
+  <h1>How h1 reaches h2</h1>
+  <p class="lede col">Everything you need to read the output in Lab 00, built up one idea at a time. Nothing here depends on anything later on the page. About 20–25 minutes.</p>
+  <p class="term-line col"><b>h1 ~ ping 192.168.0.2</b> &nbsp;→&nbsp; by the end, you'll be able to explain every packet that command puts on the wire.</p>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <ol>
+    <li><a href="#lab">Your lab at a glance</a></li>
+    <li><a href="#interfaces">Interfaces</a></li>
+    <li><a href="#veth">The cable: veth pairs</a></li>
+    <li><a href="#mac">MAC addresses</a></li>
+    <li><a href="#ip">IP addresses and the /24</a></li>
+    <li><a href="#routes">The routing table</a></li>
+    <li><a href="#arp">ARP: from IP to MAC</a></li>
+    <li><a href="#ping">One ping, start to finish</a></li>
+    <li><a href="#cheat">Cheat sheet</a></li>
+  </ol>
+</nav>
+
+<section class="col">
+  <div class="aside">
+    <strong>How to read this page</strong>
+    <p>All the example output comes from your own Lab 00. Your numbers (interface indexes, MAC addresses, management IPs) will be different each time you deploy. The <em>shape</em> of the output stays the same.</p>
+    <p>Output is annotated with numbered notes. Anything marked <span class="tag-ignore">ignore for now</span> is real, but you don't need it yet. Skipping it is the right call.</p>
+    <p>One color code runs through the whole page: <span class="chip l2">teal = Ethernet / MAC</span> <span class="chip l3">amber = IP</span> <span class="chip l4">violet = ping (ICMP)</span>.</p>
+  </div>
+</section>
+
+<!-- 1 -->
+<section id="lab">
+  <div class="sec-head"><span class="sec-num">1</span><h2>Your lab at a glance</h2></div>
+  <p class="col">Lab 00 contains two small Linux computers, <strong>h1</strong> and <strong>h2</strong>. Each one is a Docker container, but from the inside it behaves like a separate machine with its own network setup. They are connected in <em>two</em> ways, and mixing those up was behind most of the earlier confusion.</p>
+
+  <figure>
+    <div class="fig-box">
+      <svg viewBox="0 0 760 330" role="img" aria-label="h1 and h2 are joined directly by a lab cable between their eth1 interfaces, and separately each eth0 connects down to a shared management network on your computer.">
+        <defs>
+          <marker id="arrowM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="t-mgmt"/></marker>
+        </defs>
+        <!-- h1 -->
+        <rect x="50" y="30" width="230" height="160" rx="10" class="box"/>
+        <text x="70" y="58" class="lbl-b">h1</text>
+        <text x="70" y="76" class="lbl-sm">a Linux container</text>
+        <circle cx="95" cy="120" r="13" class="port"/>
+        <text x="95" y="124" text-anchor="middle" class="lbl-sm mono">lo</text>
+        <text x="115" y="124" class="lbl-sm">talks to itself</text>
+        <rect x="262" y="78" width="36" height="24" rx="4" class="port"/>
+        <text x="280" y="94" text-anchor="middle" class="lbl-sm mono">eth1</text>
+        <text x="258" y="70" text-anchor="end" class="lbl mono t-l3">192.168.0.1</text>
+        <rect x="147" y="172" width="36" height="24" rx="4" class="port"/>
+        <text x="165" y="188" text-anchor="middle" class="lbl-sm mono">eth0</text>
+        <text x="190" y="166" class="lbl-sm mono">172.20.20.3</text>
+        <!-- h2 -->
+        <rect x="480" y="30" width="230" height="160" rx="10" class="box"/>
+        <text x="690" y="58" text-anchor="end" class="lbl-b">h2</text>
+        <text x="690" y="76" text-anchor="end" class="lbl-sm">a Linux container</text>
+        <circle cx="665" cy="120" r="13" class="port"/>
+        <text x="665" y="124" text-anchor="middle" class="lbl-sm mono">lo</text>
+        <rect x="462" y="78" width="36" height="24" rx="4" class="port"/>
+        <text x="480" y="94" text-anchor="middle" class="lbl-sm mono">eth1</text>
+        <text x="502" y="70" class="lbl mono t-l3">192.168.0.2</text>
+        <rect x="577" y="172" width="36" height="24" rx="4" class="port"/>
+        <text x="595" y="188" text-anchor="middle" class="lbl-sm mono">eth0</text>
+        <text x="570" y="166" text-anchor="end" class="lbl-sm mono">172.20.20.4</text>
+        <!-- lab cable -->
+        <line x1="298" y1="90" x2="462" y2="90" class="cable"/>
+        <text x="380" y="120" text-anchor="middle" class="lbl-b t-accent">lab cable</text>
+        <text x="380" y="138" text-anchor="middle" class="lbl-sm">(a veth pair, see section 3)</text>
+        <text x="380" y="156" text-anchor="middle" class="lbl-sm">your experiments happen here</text>
+        <!-- management -->
+        <line x1="165" y1="196" x2="165" y2="262" class="mg" marker-end="url(#arrowM)"/>
+        <line x1="595" y1="196" x2="595" y2="262" class="mg" marker-end="url(#arrowM)"/>
+        <rect x="50" y="266" width="660" height="46" rx="8" class="mgbar"/>
+        <text x="70" y="286" class="lbl-b">Management network <tspan class="mono" font-weight="400">172.20.20.0/24</tspan></text>
+        <text x="70" y="303" class="lbl-sm">a Docker bridge on your own computer, at 172.20.20.1. This is how you reach the nodes.</text>
+      </svg>
+    </div>
+    <figcaption>Two separate networks. The blue cable between the two <code>eth1</code> interfaces is the lab network. The dashed lines from each <code>eth0</code> go to the management network, which containerlab adds to every node automatically.</figcaption>
+  </figure>
+
+  <div class="col" style="display:flex;flex-direction:column;gap:1rem">
+    <p><strong>The lab network</strong> (<code>eth1</code>, 192.168.0.x) is the network you build and break. In Lab 00 it starts out with no addresses at all. Giving it addresses is one of the exercises.</p>
+    <p><strong>The management network</strong> (<code>eth0</code>, 172.20.20.x) is how <em>you</em> get into the nodes: SSH, the IPs <code>containerlab inspect</code> shows, and the hostnames like <code>clab-lab00-h1</code>. Real networks keep a separate management network for the same reason, so engineers can still log in to a device while the network it serves is broken. For lab work, treat <code>eth0</code> as "not part of the experiment."</p>
+    <div class="aside">
+      <strong>Why this matters</strong>
+      <p>Earlier, a ping to <code>172.20.20.1</code> worked, but it went out <code>eth0</code> to your computer and never touched the lab cable. If a ping succeeds, check <em>which network</em> it used. Section 6 shows how.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="interfaces">
+  <div class="sec-head"><span class="sec-num">2</span><h2>Interfaces: where a machine plugs into a network</h2></div>
+  <p class="col">An <strong>interface</strong> is a connection point between a machine and a network, like a network port on a laptop. Data enters or leaves a machine only through an interface. A machine can have several, each connected to something different. Interfaces are usually named by type and number: <code>eth0</code>, <code>eth1</code>… ("eth" for Ethernet).</p>
+
+  <div class="anno">
+    <div class="cmd">on h1 &nbsp;<b>ip -br link</b> &nbsp;· "brief list of my interfaces"</div>
+<pre><span class="m ac">lo</span><span class="n">1</span>               UNKNOWN        00:00:00:00:00:00 &lt;LOOPBACK,UP,LOWER_UP&gt;
+<span class="m ac">eth0</span><span class="n">2</span>@if41        UP             56:1e:ae:c3:a3:4e &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt;
+<span class="m ac">eth1</span><span class="n">3</span>@if45        <span class="m ac">UP</span><span class="n">4</span>             <span class="m l2">aa:c1:ab:6a:fb:98</span><span class="n">5</span> <span class="dim">&lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt;</span><span class="n">6</span></pre>
+    <ol class="callouts">
+      <li><span>1</span><span><code>lo</code>, the <strong>loopback</strong> interface. It's virtual and connects the machine to itself. Traffic a machine sends to its own address goes here and never leaves the machine. Every machine has one.</span></li>
+      <li><span>2</span><span><code>eth0</code>, the management interface from section 1.</span></li>
+      <li><span>3</span><span><code>eth1</code>, the lab interface, connected to the lab cable. Ignore the <code>@if45</code> part until section 3.</span></li>
+      <li><span>4</span><span><code>UP</code> means the interface is switched on and the cable is connected. If you see <code>DOWN</code> here, nothing will pass.</span></li>
+      <li><span>5</span><span>The interface's <strong>MAC address</strong>, its hardware name. Section 4 covers it.</span></li>
+      <li class="ignore"><span>6</span><span><span class="tag-ignore">ignore for now</span>Flags describing what the interface can do. <code>LOWER_UP</code> means "the cable is physically connected."</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="veth">
+  <div class="sec-head"><span class="sec-num">3</span><h2>The cable: veth pairs</h2></div>
+  <p class="col">In a real network, a cable joins an interface on one machine to an interface on another. Your lab has no physical cables, so containerlab makes virtual ones. A <strong>veth pair</strong> ("virtual Ethernet pair") is two interfaces created together and permanently joined: whatever is sent into one comes out of the other. containerlab places one end inside h1 and the other inside h2. Both ends happen to be named <code>eth1</code>.</p>
+
+  <figure>
+    <div class="fig-box">
+      <svg viewBox="0 0 760 210" role="img" aria-label="A veth pair: interface 44 in h1 and interface 45 in h2 are two ends of one virtual cable. Each end records the other's number.">
+        <defs>
+          <marker id="arrowA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="t-accent"/></marker>
+        </defs>
+        <rect x="30" y="30" width="250" height="120" rx="10" class="box"/>
+        <text x="50" y="58" class="lbl-b">inside h1</text>
+        <rect x="160" y="78" width="120" height="44" rx="6" class="port"/>
+        <text x="220" y="97" text-anchor="middle" class="lbl-b mono">#44 eth1</text>
+        <text x="220" y="114" text-anchor="middle" class="lbl-sm mono">@if45</text>
+
+        <rect x="480" y="30" width="250" height="120" rx="10" class="box"/>
+        <text x="710" y="58" text-anchor="end" class="lbl-b">inside h2</text>
+        <rect x="480" y="78" width="120" height="44" rx="6" class="port"/>
+        <text x="540" y="97" text-anchor="middle" class="lbl-b mono">#45 eth1</text>
+        <text x="540" y="114" text-anchor="middle" class="lbl-sm mono">@if44</text>
+
+        <line x1="290" y1="90" x2="470" y2="90" class="cable" stroke-width="3" marker-end="url(#arrowA)"/>
+        <line x1="470" y1="110" x2="290" y2="110" class="cable" stroke-width="3" marker-end="url(#arrowA)"/>
+        <text x="380" y="80" text-anchor="middle" class="lbl-sm">in one end…</text>
+        <text x="380" y="132" text-anchor="middle" class="lbl-sm">…out the other</text>
+
+        <text x="220" y="180" text-anchor="middle" class="lbl">"I'm #44. My other end is #45."</text>
+        <text x="540" y="180" text-anchor="middle" class="lbl">"I'm #45. My other end is #44."</text>
+      </svg>
+    </div>
+    <figcaption>Every interface on a Linux system gets an index number. Each end of a veth pair records its partner's index after the <code>@if</code>. The two ends point at each other, and that is how you can tell they form one cable.</figcaption>
+  </figure>
+
+  <div class="anno">
+    <div class="cmd">on h1 &nbsp;<b>ip -d link show eth1</b> &nbsp;· "details about eth1"</div>
+<pre><span class="m ac">44</span><span class="n">1</span>: eth1<span class="m ac">@if45</span><span class="n">2</span>: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; <span class="dim">mtu 9500 qdisc noqueue state UP mode DEFAULT group default</span><span class="n">5</span>
+    link/ether <span class="m l2">aa:c1:ab:6a:fb:98</span><span class="n">3</span> brd ff:ff:ff:ff:ff:ff <span class="dim">link-netnsid 1 promiscuity 0 allmulti 0 minmtu 68 maxmtu 65535</span>
+    <span class="m ac">veth</span><span class="n">4</span> <span class="dim">addrgenmode eui64 numtxqueues 32 numrxqueues 32 gso_max_size 65536 ...</span>
+    <span class="dim">altname clab-o-fe1c283b8dc1833b</span></pre>
+    <ol class="callouts">
+      <li><span>1</span><span><strong>This interface's own index number</strong>: 44. It's the number at the very start of the line.</span></li>
+      <li><span>2</span><span><strong>The index of the other end of the cable</strong>: 45, in a different container. Run the same command on h2 and its line starts with <code>45:</code> and says <code>@if44</code>. The two point at each other, so they're the same cable.</span></li>
+      <li><span>3</span><span>This end's MAC address. The other end has a different one: each end of the cable is its own interface.</span></li>
+      <li><span>4</span><span>The interface type. <code>veth</code> tells you it's one end of a veth pair. On its own that doesn't tell you <em>which</em> pair. The index numbers do.</span></li>
+      <li class="ignore"><span>5</span><span><span class="tag-ignore">ignore for now</span>Everything dimmed: performance and kernel settings. <code>mtu</code> (the largest frame allowed) comes up in Lab 01.</span></li>
+    </ol>
+  </div>
+  <div class="aside swe col">
+    <strong>Software analogy</strong>
+    <p>A veth pair works like a Unix pipe or <code>socketpair()</code> with one end handed to each of two processes. The ends are distinct objects (two interfaces with their own names and MACs), but they're joined: bytes written to one end come out of the other.</p>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="mac">
+  <div class="sec-head"><span class="sec-num">4</span><h2>MAC addresses: names on the wire</h2></div>
+  <div class="col" style="display:flex;flex-direction:column;gap:1rem">
+    <p>A <strong>MAC address</strong> is the hardware name of one interface, for example <span class="chip l2">aa:c1:ab:6a:fb:98</span>. It's six bytes, written as hex pairs. Every unit of data on an Ethernet cable is called a <strong>frame</strong>, and every frame starts with two MAC addresses: <em>who it's for</em> and <em>who sent it</em>.</p>
+    <p>MAC addresses only matter <strong>locally</strong>: they get a frame from one interface to another on the same cable or switch. They don't help you find a machine on another network. That's the job of IP addresses (next section).</p>
+    <p>One special MAC address shows up a lot: <span class="chip l2">ff:ff:ff:ff:ff:ff</span>, the <strong>broadcast</strong> address. A frame sent to it is meant for <em>every</em> machine on the local network. You'll see it in section 7.</p>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Where you've seen a MAC</th><th>What it was</th></tr></thead>
+      <tbody>
+        <tr><td><code>link/ether aa:c1:ab:6a:fb:98</code> in <code>ip link</code></td><td>The MAC of <em>this</em> interface</td></tr>
+        <tr><td><code>brd ff:ff:ff:ff:ff:ff</code> in <code>ip link</code></td><td>The broadcast address this interface uses</td></tr>
+        <tr><td><code>lladdr aa:c1:ab:62:bf:99</code> in <code>ip neigh</code></td><td>A <em>neighbor's</em> MAC that this machine has learned (section 7)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 5 -->
+<section id="ip">
+  <div class="sec-head"><span class="sec-num">5</span><h2>IP addresses and the /24</h2></div>
+  <div class="col" style="display:flex;flex-direction:column;gap:1rem">
+    <p>An <strong>IP address</strong> is the name programs use. When you type <code>ping 192.168.0.2</code>, you name the destination by IP, not by MAC. Unlike a MAC, an IP address is something <em>you assign</em>, with <code>ip addr add</code>.</p>
+    <p>An IP address is always written together with a <strong>prefix length</strong>: <code>192.168.0.1/24</code>. That string holds two separate facts:</p>
+  </div>
+  <div class="addr-anatomy" aria-label="192.168.0.1/24 broken into network part 192.168.0, host part 1, and prefix length 24">
+    <div class="addr-part net"><span class="big">192.168.0</span><span class="small">network part (first 24 bits)<br>"the street"</span></div>
+    <div class="addr-part host"><span class="big">.1</span><span class="small">host part (last 8 bits)<br>"the house number"</span></div>
+    <div class="addr-part prefix"><span class="big">/24</span><span class="small">how many bits are the street</span></div>
+  </div>
+  <div class="col" style="display:flex;flex-direction:column;gap:1rem">
+    <p>An IPv4 address is 32 bits, written as four numbers from 0 to 255 (8 bits each). <code>/24</code> says the first 24 bits, which is the first three numbers, name the <strong>network</strong>. The rest names one <strong>host</strong> on that network.</p>
+    <ul style="margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:0.35rem">
+      <li>h1 is house <strong>1</strong> on street <strong>192.168.0</strong>.</li>
+      <li>h2 is house <strong>2</strong> on the <strong>same</strong> street.</li>
+      <li>Both write <code>/24</code> because they're describing the same street. <strong>Neither one owns it.</strong> h1 owns exactly one address: <code>192.168.0.1</code>.</li>
+    </ul>
+    <p>A <code>/24</code> street has 256 house numbers (<code>.0</code> to <code>.255</code>). <code>/24</code> doesn't mean "24 machines." Module 2 covers why <code>.0</code> and <code>.255</code> are reserved, and other street sizes.</p>
+  </div>
+
+  <div class="anno">
+    <div class="cmd">on h1, after <code>ip addr add 192.168.0.1/24 dev eth1</code> &nbsp;<b>ip -br addr</b></div>
+<pre>lo               UNKNOWN        127.0.0.1/8 <span class="dim">::1/128</span>
+eth0@if41        UP             172.20.20.3/24 <span class="dim">3fff:172:20:20::3/64 fe80::541e:aeff:fec3:a34e/64</span>
+eth1@if45        UP             <span class="m l3">192.168.0.1/24</span><span class="n">1</span> <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</span><span class="n">2</span></pre>
+    <ol class="callouts">
+      <li><span>1</span><span>h1's address on <code>eth1</code>, with its prefix length. This is what your command added.</span></li>
+      <li class="ignore"><span>2</span><span><span class="tag-ignore">ignore for now</span>IPv6 addresses (the long ones with colons). Linux creates a <code>fe80::</code> address on every interface automatically. That's why <code>eth1</code> showed an address even before you added one.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 6 -->
+<section id="routes">
+  <div class="sec-head"><span class="sec-num">6</span><h2>The routing table: which interface?</h2></div>
+  <div class="col" style="display:flex;flex-direction:column;gap:1rem">
+    <p>When h1 sends a packet, it has to choose an interface: <code>lo</code>, <code>eth0</code>, or <code>eth1</code>. It decides using its <strong>routing table</strong>, a list of rules of the form "addresses on <em>this</em> network go out <em>that</em> interface."</p>
+    <p>Here's the important part: <strong>when you add an address with a prefix, Linux adds a route for that network automatically.</strong> Saying "I'm 192.168.0.1 on eth1, and my street is 192.168.0.x" also tells Linux "everyone on 192.168.0.x is reachable directly out of eth1." That's the route that "appeared by itself" in Lab 00.</p>
+  </div>
+
+  <div class="anno">
+    <div class="cmd">on h1 &nbsp;<b>ip route</b> &nbsp;· "show my routing table"</div>
+<pre><span class="m ac">default</span><span class="n">1</span> via 172.20.20.1 dev eth0
+172.20.20.0/24 dev eth0 proto kernel scope link src 172.20.20.3
+<span class="m l3">192.168.0.0/24</span><span class="n">2</span> <span class="m ac">dev eth1</span><span class="n">3</span> <span class="m ac">proto kernel</span><span class="n">4</span> <span class="dim">scope link</span><span class="n">5</span> src 192.168.0.1<span class="n">6</span></pre>
+    <ol class="callouts">
+      <li><span>1</span><span><strong>The fallback.</strong> "For any address no other line matches, send it to the router at 172.20.20.1, out eth0." That's why pinging an address on the internet would go out the management network.</span></li>
+      <li><span>2</span><span>The destination network, the "street": every address from 192.168.0.0 to 192.168.0.255.</span></li>
+      <li><span>3</span><span>The interface to send it out of. This is the part you check when a ping works and you want to know <em>where</em> it went.</span></li>
+      <li><span>4</span><span><strong>Who added this route.</strong> <code>kernel</code> means Linux added it itself, because you added an address with a <code>/24</code>. You didn't type a route command.</span></li>
+      <li class="ignore"><span>5</span><span><span class="tag-ignore">ignore for now</span><code>scope link</code> means the destination is directly on this cable, with no router in between. Module 3 explains routes that go through a router.</span></li>
+      <li><span>6</span><span>The address h1 uses as the sender ("from") when it uses this route.</span></li>
+    </ol>
+  </div>
+
+  <div class="col" style="display:flex;flex-direction:column;gap:1rem">
+    <p><strong>How the decision works:</strong> h1 compares the destination with every line and picks the most specific match, meaning the line with the <em>longest</em> prefix that matches. <code>default</code> matches everything but has a prefix length of 0, so it only wins when nothing else matches.</p>
+    <p>Linux also keeps a hidden list of the machine's <em>own</em> addresses (<code>ip route show table local</code>, which you don't need to read yet). A packet addressed to one of them is delivered inside the machine through <code>lo</code>. <code>ip route get</code> reports this as <code>local … dev lo</code>. That's why a ping to your own address never leaves the machine.</p>
+    <p>You can ask Linux directly which route it would pick, without sending anything: <code>ip route get 192.168.0.2</code>. The tool below does the same calculation, using h1's routes from Lab 00.</p>
+  </div>
+
+  <div class="tool" id="rtool">
+    <div class="tool-row">
+      <label for="dst">h1 sends a packet to</label>
+      <input id="dst" type="text" value="192.168.0.2" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="dst-err">
+    </div>
+    <div class="presets" role="group" aria-label="Example destinations">
+      <button type="button" data-ip="192.168.0.2">192.168.0.2 · h2</button>
+      <button type="button" data-ip="192.168.0.1">192.168.0.1 · h1 itself</button>
+      <button type="button" data-ip="192.168.0.200">192.168.0.200</button>
+      <button type="button" data-ip="192.168.1.2">192.168.1.2</button>
+      <button type="button" data-ip="172.20.20.1">172.20.20.1 · mgmt gateway</button>
+      <button type="button" data-ip="8.8.8.8">8.8.8.8 · the internet</button>
+    </div>
+    <p class="err" id="dst-err" hidden>Type an IPv4 address: four numbers from 0–255 separated by dots.</p>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="tbl">
+      <table class="rt">
+        <thead><tr><th>h1's route</th><th>Goes out</th><th>Matches?</th></tr></thead>
+        <tbody id="rt-body"></tbody>
+      </table>
+    </div>
+    <div class="bits" id="bits" aria-label="Bit-by-bit comparison of the destination with the winning route"></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section id="arp">
+  <div class="sec-head"><span class="sec-num">7</span><h2>ARP: from IP address to MAC address</h2></div>
+  <div class="col" style="display:flex;flex-direction:column;gap:1rem">
+    <p>There's a gap here. You asked h1 to reach an <span class="chip l3">IP address</span>. The routing table says "go out eth1." But a frame on the cable needs a destination <span class="chip l2">MAC address</span>, and h1 doesn't know h2's MAC.</p>
+    <p><strong>ARP</strong> (Address Resolution Protocol) fills that gap. h1 broadcasts a question to everyone on the cable, <em>"Who has 192.168.0.2? Tell 192.168.0.1."</em> The machine that owns that address replies with its MAC. h1 saves the answer in its <strong>neighbor table</strong> so it doesn't have to ask before every packet.</p>
+  </div>
+
+  <div class="anno">
+    <div class="cmd">on h1, after pinging h2 &nbsp;<b>ip neigh show dev eth1</b> &nbsp;· "who have I learned about on eth1?"</div>
+<pre><span class="m l3">192.168.0.2</span><span class="n">1</span> <span class="m l2">lladdr aa:c1:ab:62:bf:99</span><span class="n">2</span> <span class="m ac">REACHABLE</span><span class="n">3</span></pre>
+    <ol class="callouts">
+      <li><span>1</span><span>The neighbor's IP address.</span></li>
+      <li><span>2</span><span>The MAC address h1 learned for it through ARP (<code>lladdr</code> = "link-layer address"). Compare it with h2's own <code>link/ether</code>: they match. That's proof h1 talked to h2.</span></li>
+      <li><span>3</span><span>How fresh the entry is. <code>REACHABLE</code> means it was confirmed recently. After a while it changes to <code>STALE</code>, meaning Linux will double-check before relying on it again. Lab 01 covers these states.</span></li>
+    </ol>
+  </div>
+  <div class="aside swe col">
+    <strong>Software analogy</strong>
+    <p>ARP is like DNS for the local cable: a lookup from a logical name (IP) to a physical one (MAC), with a cache (the neighbor table) and expiry. The difference is that nobody runs a server. You shout the question and the owner answers.</p>
+  </div>
+</section>
+
+<!-- 8 -->
+<section id="ping">
+  <div class="sec-head"><span class="sec-num">8</span><h2>One ping, start to finish</h2></div>
+  <p class="col">Here's everything from the sections above put together. You type <code>ping -c 1 192.168.0.2</code> on h1, with an empty neighbor table. Exactly this happens:</p>
+
+  <figure>
+    <div class="fig-box">
+      <svg viewBox="0 0 760 420" role="img" aria-label="Sequence: h1 checks its routes, broadcasts an ARP request, h2 sends an ARP reply with its MAC, h1 saves it, then sends an ICMP echo request and h2 sends an echo reply.">
+        <defs>
+          <marker id="arrowL2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="t-l2"/></marker>
+          <marker id="arrowL4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="t-l4"/></marker>
+        </defs>
+        <!-- heads -->
+        <rect x="80" y="14" width="140" height="44" rx="8" class="box"/>
+        <text x="150" y="34" text-anchor="middle" class="lbl-b">h1</text>
+        <text x="150" y="50" text-anchor="middle" class="lbl-sm mono">192.168.0.1</text>
+        <rect x="540" y="14" width="140" height="44" rx="8" class="box"/>
+        <text x="610" y="34" text-anchor="middle" class="lbl-b">h2</text>
+        <text x="610" y="50" text-anchor="middle" class="lbl-sm mono">192.168.0.2</text>
+        <line x1="150" y1="58" x2="150" y2="405" class="life"/>
+        <line x1="610" y1="58" x2="610" y2="405" class="life"/>
+
+        <!-- 1 route lookup -->
+        <rect x="160" y="74" width="280" height="40" rx="6" class="note"/>
+        <circle cx="160" cy="94" r="10" class="step"/><text x="160" y="98" text-anchor="middle" class="step-t">1</text>
+        <text x="178" y="91" class="lbl">checks routing table:</text>
+        <text x="178" y="107" class="lbl-sm mono">192.168.0.2 → 192.168.0.0/24 dev eth1</text>
+
+        <!-- 2 ARP request -->
+        <circle cx="150" cy="150" r="10" class="step"/><text x="150" y="154" text-anchor="middle" class="step-t">2</text>
+        <line x1="162" y1="150" x2="600" y2="150" class="s-l2" marker-end="url(#arrowL2)"/>
+        <text x="380" y="140" text-anchor="middle" class="lbl t-l2" font-weight="600">ARP request, to ff:ff:ff:ff:ff:ff (everyone)</text>
+        <text x="380" y="168" text-anchor="middle" class="lbl-sm">"Who has 192.168.0.2? Tell 192.168.0.1"</text>
+
+        <!-- 3 ARP reply -->
+        <circle cx="610" cy="210" r="10" class="step"/><text x="610" y="214" text-anchor="middle" class="step-t">3</text>
+        <line x1="598" y1="210" x2="160" y2="210" class="s-l2" marker-end="url(#arrowL2)"/>
+        <text x="380" y="200" text-anchor="middle" class="lbl t-l2" font-weight="600">ARP reply, to h1's MAC only</text>
+        <text x="380" y="228" text-anchor="middle" class="lbl-sm">"192.168.0.2 is at aa:c1:ab:62:bf:99"</text>
+
+        <!-- 4 save -->
+        <rect x="160" y="250" width="280" height="34" rx="6" class="note"/>
+        <circle cx="160" cy="267" r="10" class="step"/><text x="160" y="271" text-anchor="middle" class="step-t">4</text>
+        <text x="178" y="271" class="lbl">saves it in its neighbor table</text>
+
+        <!-- 5 echo request -->
+        <circle cx="150" cy="320" r="10" class="step"/><text x="150" y="324" text-anchor="middle" class="step-t">5</text>
+        <line x1="162" y1="320" x2="600" y2="320" class="s-l4" marker-end="url(#arrowL4)"/>
+        <text x="380" y="310" text-anchor="middle" class="lbl t-l4" font-weight="600">ICMP echo request ("ping")</text>
+        <text x="380" y="338" text-anchor="middle" class="lbl-sm">frame addressed to aa:c1:ab:62:bf:99</text>
+
+        <!-- 6 echo reply -->
+        <circle cx="610" cy="375" r="10" class="step"/><text x="610" y="379" text-anchor="middle" class="step-t">6</text>
+        <line x1="598" y1="375" x2="160" y2="375" class="s-l4" marker-end="url(#arrowL4)"/>
+        <text x="380" y="365" text-anchor="middle" class="lbl t-l4" font-weight="600">ICMP echo reply ("pong")</text>
+        <text x="380" y="393" text-anchor="middle" class="lbl-sm">h2 already knows h1's MAC: it was in the request</text>
+      </svg>
+    </div>
+    <figcaption>The first ping costs two extra frames (ARP, in teal) before the ping itself (violet). The second ping skips steps 2–4, because h1 already has h2's MAC in its neighbor table.</figcaption>
+  </figure>
+
+  <h3>What one ping frame looks like on the wire</h3>
+  <p class="col">Each layer wraps the one inside it, like envelopes inside envelopes. This is called <strong>encapsulation</strong>. Step 5 above is one frame shaped like this:</p>
+  <div class="encap" aria-label="An Ethernet frame containing an IP packet containing an ICMP echo request">
+    <div class="layer l2">
+      <span class="name">Ethernet frame: gets it across the cable</span>
+      <div class="field"><small>to (MAC)</small>aa:c1:ab:62:bf:99</div>
+      <div class="field"><small>from (MAC)</small>aa:c1:ab:6a:fb:98</div>
+      <div class="field"><small>what's inside</small>IPv4 (0x0800)</div>
+      <div class="layer l3">
+        <span class="name">IP packet: who it's really for</span>
+        <div class="field"><small>from (IP)</small>192.168.0.1</div>
+        <div class="field"><small>to (IP)</small>192.168.0.2</div>
+        <div class="layer l4">
+          <span class="name">ICMP message</span>
+          <div class="field"><small>type</small>echo request</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Reading it in tcpdump</h3>
+  <p class="col"><code>tcpdump</code> prints one line per frame it sees on an interface. With <code>-e</code> it includes the MAC addresses, so you can see both layers on every line.</p>
+  <div class="anno">
+    <div class="cmd">on h2 &nbsp;<b>tcpdump -nn -e -i eth1</b> &nbsp;· while h1 runs <code>ip neigh flush dev eth1; ping -c 1 192.168.0.2</code></div>
+<pre><span class="dim">21:31:32.226345</span><span class="n">1</span> <span class="m l2">aa:c1:ab:6a:fb:98 &gt; ff:ff:ff:ff:ff:ff</span><span class="n">2</span>, ethertype <span class="m l2">ARP</span> (0x0806), <span class="dim">length 42</span>: Request who-has 192.168.0.2 tell 192.168.0.1<span class="n">3</span><span class="dim">, length 28</span>
+<span class="dim">21:31:32.226350</span>  <span class="m l2">aa:c1:ab:62:bf:99 &gt; aa:c1:ab:6a:fb:98</span>, ethertype <span class="m l2">ARP</span> (0x0806), <span class="dim">length 42</span>: Reply 192.168.0.2 is-at aa:c1:ab:62:bf:99<span class="dim">, length 28</span>
+<span class="dim">21:31:32.226354</span>  <span class="m l2">aa:c1:ab:6a:fb:98 &gt; aa:c1:ab:62:bf:99</span>, ethertype <span class="m l3">IPv4</span> (0x0800)<span class="n">4</span>, <span class="dim">length 98</span>: <span class="m l3">192.168.0.1 &gt; 192.168.0.2</span><span class="n">5</span>: <span class="m l4">ICMP echo request</span>, <span class="dim">id 18416, seq 1, length 64</span><span class="n">6</span>
+<span class="dim">21:31:32.226364</span>  <span class="m l2">aa:c1:ab:62:bf:99 &gt; aa:c1:ab:6a:fb:98</span>, ethertype <span class="m l3">IPv4</span> (0x0800), <span class="dim">length 98</span>: <span class="m l3">192.168.0.2 &gt; 192.168.0.1</span>: <span class="m l4">ICMP echo reply</span>, <span class="dim">id 18416, seq 1, length 64</span></pre>
+    <ol class="callouts">
+      <li class="ignore"><span>1</span><span><span class="tag-ignore">ignore for now</span>Timestamp (hours:minutes:seconds).</span></li>
+      <li><span>2</span><span><strong>Ethernet layer: from MAC &gt; to MAC.</strong> The first frame goes to <code>ff:ff:ff:ff:ff:ff</code>, the broadcast. That's step 2 in the diagram.</span></li>
+      <li><span>3</span><span>What's inside: an ARP question. The next line is the answer, sent only to h1's MAC (step 3).</span></li>
+      <li><span>4</span><span><code>ethertype</code> labels what's inside the frame: <code>ARP</code> or <code>IPv4</code>. Your eye can follow this column to see which kind of line you're looking at.</span></li>
+      <li><span>5</span><span><strong>IP layer: from IP &gt; to IP.</strong> It only appears on IPv4 lines. ARP lines have no IP header.</span></li>
+      <li><span>6</span><span><strong>ICMP layer.</strong> The ping itself: <code>echo request</code> going out, <code>echo reply</code> coming back. <code>seq 1</code> matches each reply to its request. <code>id</code> and the lengths can be ignored for now.</span></li>
+    </ol>
+  </div>
+  <div class="aside col">
+    <strong>About your earlier capture</strong>
+    <p>In your Lab 00 capture, ARP lines showed up <em>after</em> the pings. h1 already had h2's MAC from earlier, so the pings went straight out. A few seconds later, both hosts re-checked their neighbor entries (the <code>STALE</code> → recheck behavior from section 7). Without <code>-e</code>, tcpdump hides the MACs, so those re-checks look like fresh questions. Flushing the neighbor table first, as above, gives you the clean textbook sequence.</p>
+  </div>
+</section>
+
+<!-- 9 -->
+<section id="cheat">
+  <div class="sec-head"><span class="sec-num">9</span><h2>Cheat sheet</h2></div>
+  <p class="col">Each command answers one question. Here's the question it answers, and where to look in its output.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Question</th><th>Command</th><th>Look at</th></tr></thead>
+      <tbody>
+        <tr><td>What interfaces do I have, and are they up?</td><td><code>ip -br link</code></td><td>The name (column 1) and <code>UP</code>/<code>DOWN</code> (column 2)</td></tr>
+        <tr><td>Which interface is the other end of this cable?</td><td><code>ip -d link show eth1</code></td><td>The number at the start, and the number after <code>@if</code></td></tr>
+        <tr><td>What IP addresses do I have?</td><td><code>ip -br addr</code></td><td>The <code>a.b.c.d/nn</code> entries. Skip the long IPv6 ones.</td></tr>
+        <tr><td>Where would a packet to X go?</td><td><code>ip route get X</code></td><td><code>dev …</code> (the interface). <code>local … dev lo</code> means "that's me."</td></tr>
+        <tr><td>What are all my routing rules?</td><td><code>ip route</code></td><td>Each line: network → <code>dev</code>. <code>proto kernel</code> = added automatically.</td></tr>
+        <tr><td>Whose MAC addresses have I learned?</td><td><code>ip neigh show dev eth1</code></td><td>IP → <code>lladdr</code> MAC, plus how fresh the entry is</td></tr>
+        <tr><td>Can I reach X?</td><td><code>ping -c 3 X</code></td><td>"3 received". Then confirm the interface with <code>ip route get X</code>.</td></tr>
+        <tr><td>What's actually on the cable?</td><td><code>tcpdump -nn -e -i eth1</code></td><td>MAC &gt; MAC, <code>ethertype</code>, then IP &gt; IP if present</td></tr>
+        <tr><td>Run a command on a node from my own terminal</td><td><code>docker exec clab-lab00-h1 &lt;cmd&gt;</code></td><td>Same output as running it inside h1</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p><strong>Next:</strong> Lab 00. Each exercise there now shows you the command and its output first, explains it, and then asks you to do a variation yourself.</p>
+  <p>Comes back in: MAC addresses, broadcast and ARP in Module 1 (Lab 01) · IP addressing and prefixes in Module 2 · routing tables and routers in Module 3.</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  // h1's routes in Lab 00 (main table + its own addresses from the local table)
+  const ROUTES = [
+    { net: "192.168.0.1", len: 32, dev: "lo",   shown: "local 192.168.0.1",  why: "h1's own address" },
+    { net: "172.20.20.3", len: 32, dev: "lo",   shown: "local 172.20.20.3",  why: "h1's own address" },
+    { net: "127.0.0.0",   len: 8,  dev: "lo",   shown: "local 127.0.0.0/8",  why: "loopback range" },
+    { net: "192.168.0.0", len: 24, dev: "eth1", shown: "192.168.0.0/24",     why: "lab network" },
+    { net: "172.20.20.0", len: 24, dev: "eth0", shown: "172.20.20.0/24",     why: "management network" },
+    { net: "0.0.0.0",     len: 0,  dev: "eth0", shown: "default via 172.20.20.1", why: "everything else" },
+  ];
+  const $ = (id) => document.getElementById(id);
+  const input = $("dst"), body = $("rt-body"), verdict = $("verdict"), bits = $("bits"), err = $("dst-err");
+
+  function parse(s) {
+    const p = s.trim().split(".");
+    if (p.length !== 4) return null;
+    const n = p.map((x) => (/^\d{1,3}$/.test(x) ? Number(x) : NaN));
+    if (n.some((x) => isNaN(x) || x > 255)) return null;
+    return ((n[0] << 24) >>> 0) + (n[1] << 16) + (n[2] << 8) + n[3];
+  }
+  const mask = (len) => (len === 0 ? 0 : (0xffffffff << (32 - len)) >>> 0);
+  const bin = (v) => v.toString(2).padStart(32, "0");
+  const grp = (s) => s.match(/.{8}/g).join(" ");
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+  function render() {
+    const d = parse(input.value);
+    if (d === null) { err.hidden = false; verdict.textContent = ""; body.innerHTML = ""; bits.innerHTML = ""; return; }
+    err.hidden = true;
+    let win = null;
+    const rows = ROUTES.map((r) => {
+      const m = mask(r.len);
+      const hit = ((d & m) >>> 0) === ((parse(r.net) & m) >>> 0);
+      if (hit && (!win || r.len > win.len)) win = r;
+      return { r, hit };
+    });
+    body.innerHTML = rows.map(({ r, hit }) =>
+      `<tr class="${r === win ? "win" : ""}"><td><code>${esc(r.shown)}</code><br><small style="color:var(--muted)">${esc(r.why)} · prefix length ${r.len}</small></td>` +
+      `<td><code>${r.dev}</code></td><td class="result ${hit ? "yes" : "no"}">${hit ? "yes" : "no"}</td></tr>`
+    ).join("");
+
+    const ip = input.value.trim();
+    if (win.dev === "lo") verdict.innerHTML = `<b>${esc(ip)}</b> is h1's own address. The packet goes to <b>lo</b> and never leaves h1.`;
+    else if (win.dev === "eth1") verdict.innerHTML = `<b>${esc(ip)}</b> is on h1's street (192.168.0.x). It goes out <b>eth1</b>, onto the lab cable.`;
+    else if (win.len === 24) verdict.innerHTML = `<b>${esc(ip)}</b> is on the management network. It goes out <b>eth0</b>, not the lab cable.`;
+    else verdict.innerHTML = `No specific route matches <b>${esc(ip)}</b>, so the default wins: out <b>eth0</b> to 172.20.20.1. Not the lab cable.`;
+
+    // bit comparison against the lab route, which is the one that teaches the /24
+    const lab = ROUTES[3], lm = lab.len, db = bin(d), nb = bin(parse(lab.net));
+    let line = "";
+    for (let i = 0; i < 32; i++) {
+      if (i && i % 8 === 0) line += " ";
+      if (i < lm) line += db[i] === nb[i] ? `<span class="hit">${db[i]}</span>` : `<span class="miss">${db[i]}</span>`;
+      else line += `<span class="rest">${db[i]}</span>`;
+    }
+    const match = ((d & mask(lm)) >>> 0) === parse(lab.net);
+    bits.innerHTML =
+      `<div class="row">destination     ${line}</div>` +
+      `<div class="row">192.168.0.0/24  <span class="hit">${grp(nb).slice(0, 26)}</span><span class="rest">${grp(nb).slice(26)}</span></div>` +
+      `<div class="row" style="font-family:var(--font-body);color:var(--muted)">${match
+        ? "The first 24 bits (amber) are identical, so it's on the 192.168.0.0/24 street. The last 8 bits (grey) are the house number and don't matter here."
+        : "Underlined bits differ inside the first 24, so it's not on the 192.168.0.0/24 street."}</div>`;
+  }
+  input.addEventListener("input", render);
+  document.querySelectorAll(".presets button").forEach((b) => b.addEventListener("click", () => { input.value = b.dataset.ip; render(); }));
+  render();
+})();
+</script>

@@ -6,12 +6,29 @@ read it to see which module is current (check the progress tracker).
 
 ## Role when working here: tutor, not just builder
 
-- When building a lab, set up the *environment* (topology, base host config) but leave
-  the networking configuration that is the learning objective for the learner to do.
-- Exercises go in `EXERCISES.md` with hints inside collapsible `<details>` blocks.
-  Use progressive hints: nudge first, then the specific command, never the full answer up front.
-- When asked "why isn't this working?", guide with diagnostic questions and commands
-  (what does `ip route` show? what does tcpdump see?) before giving the fix.
+The learner is a true beginner. In Lab 00, hint-driven "figure it out" exercises left them
+lost: the exercises used concepts that hadn't been taught yet, and asked open "explain why"
+questions they had no foundation for. The approach below replaced that.
+
+- **Never use a concept before it's been explained.** `docs/primer.html` (published as the
+  artifact "How h1 Reaches h2", https://claude.ai/artifact/DfvsQR37RSaEa9yy5DraGW) covers
+  interfaces, veth, MAC, IP and prefixes, routing tables, ARP, and the ping sequence. If a
+  lab needs a concept beyond the primer and earlier labs, explain it in the lab first.
+- **Worked example first ("watch, then do").** Each exercise shows: Goal → **Watch** (exact
+  command, real output from a tested deploy, and "what to look at" bullets naming exact
+  columns or fields) → **Your turn** (a small variation, with "you should see…" success
+  criteria) → **Check** (one concrete question that says where in the output to look).
+- Annotate output: say what to look at, and explicitly say what to ignore for now.
+- Questions must say *where to look*. Never ask an open "why do you think…" question
+  without pointing at the output that answers it.
+- Hints-in-`<details>` and "explain it in your own words" come back gradually from about
+  Module 3, once the foundations are in place.
+- **Reviewing notes:** give the one or two most important points, not a full list.
+  Point out what's right. Be direct about mistakes, and explain them, rather than nudging
+  in circles.
+- When asked "why isn't this working?", walk through the relevant command and its output
+  together, then fix it.
+- When the learner is stuck after one round of nudging, explain directly.
 - Connect concepts to software analogies where it helps (maps/lookups, distributed
   consensus, config-as-code), but don't force it.
 - Don't skip ahead in the curriculum without being asked; reference earlier modules when reinforcing.
@@ -22,14 +39,16 @@ read it to see which module is current (check the progress tracker).
 labs/NN-short-name/
   topology.clab.yml   # name: labNN (short, since containers are named clab-labNN-<node>)
   README.md           # objectives, diagram (ASCII or mermaid), deploy/destroy commands
-  EXERCISES.md        # tasks + collapsible hints + "Break it" section
+  EXERCISES.md        # Watch → Your turn → Check per exercise, ending with a "Break it" exercise
   configs/            # starting configs (only what's not part of the exercise)
   notes.md            # learner's notes TEMPLATE: headings matching EXERCISES.md, blanks only
 ```
 
-- `notes.md` templates mirror the exercise numbering with Prediction / Result / Why blanks,
-  and end with "Teach it back", a done-when self-check, and "Questions / things to revisit".
-  Never fill in answers.
+- `notes.md` templates have one section per exercise with concrete blanks (a value, a small
+  table, a "paste output here" block), a "What confused me" line in every section, and
+  "Questions to ask" at the end. Never fill in answers.
+- **Lab 01 is still in the old hint-driven format.** Rewrite it in the watch-then-do format
+  (and test it) before the learner starts it.
 
 ## Git branches: shared curriculum vs. personal journal
 
