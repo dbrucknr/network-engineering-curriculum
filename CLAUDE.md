@@ -24,8 +24,26 @@ labs/NN-short-name/
   README.md           # objectives, diagram (ASCII or mermaid), deploy/destroy commands
   EXERCISES.md        # tasks + collapsible hints + "Break it" section
   configs/            # starting configs (only what's not part of the exercise)
-  notes.md            # learner's own notes (create empty; do not fill in)
+  notes.md            # learner's notes TEMPLATE: headings matching EXERCISES.md, blanks only
 ```
+
+- `notes.md` templates mirror the exercise numbering with Prediction / Result / Why blanks,
+  and end with "Teach it back", a done-when self-check, and "Questions / things to revisit".
+  Never fill in answers.
+
+## Git branches: shared curriculum vs. personal journal
+
+- **`main`** holds reusable material only: curriculum, labs, exercises, *blank* notes templates.
+  It must stay clean enough for someone else to clone and start from scratch.
+- **`journal`** = `main` + the learner's filled-in `notes.md` files and ticked progress boxes.
+  This is where the learner works day to day.
+- **Workflow for Claude:** build or fix labs on `main`, commit, push, then
+  `git checkout journal && git merge main` and push `journal`. Return to `journal` at the end,
+  since that's the learner's working branch. Never merge `journal` into `main`.
+- Before switching branches, check `git status`. If the learner has uncommitted notes, ask
+  before stashing or committing them.
+- If a template change on `main` conflicts with filled-in notes on `journal`, keep the
+  learner's content and add any new headings around it.
 
 - Two-digit module prefix matching CURRICULUM.md (labs/01-ethernet-arp, labs/02-subnets, ...).
 - Prefer the lightest image that teaches the concept: Linux/netshoot hosts and FRR routers
