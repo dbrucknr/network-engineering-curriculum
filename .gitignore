@@ -1,0 +1,4 @@
+# containerlab runtime output (generated per deploy; contains TLS private keys)
+clab-*/
+.clab-*/
+*.bak
