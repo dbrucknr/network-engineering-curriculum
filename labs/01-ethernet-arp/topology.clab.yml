@@ -1,0 +1,46 @@
+# Lab 01: Ethernet, Switching & ARP
+# Four hosts cabled to one box ("sw"). The hosts are fully configured.
+# The switch is NOT: it's a plain Linux box with four ports and no bridge.
+# Turning it into a switch is your first exercise.
+name: lab01
+
+topology:
+  defaults:
+    kind: linux
+    image: nicolaka/netshoot:latest
+
+  nodes:
+    sw: {}   # four ports, no forwarding (yet)
+
+    # Hosts get simple, readable MACs so captures are easy to follow.
+    # 02:... marks a "locally administered" MAC (not burned in by a vendor).
+    h1:
+      exec:
+        - ip link set eth1 down
+        - ip link set eth1 address 02:00:00:00:00:01
+        - ip link set eth1 up
+        - ip addr add 10.1.0.1/24 dev eth1
+    h2:
+      exec:
+        - ip link set eth1 down
+        - ip link set eth1 address 02:00:00:00:00:02
+        - ip link set eth1 up
+        - ip addr add 10.1.0.2/24 dev eth1
+    h3:
+      exec:
+        - ip link set eth1 down
+        - ip link set eth1 address 02:00:00:00:00:03
+        - ip link set eth1 up
+        - ip addr add 10.1.0.3/24 dev eth1
+    h4:
+      exec:
+        - ip link set eth1 down
+        - ip link set eth1 address 02:00:00:00:00:04
+        - ip link set eth1 up
+        - ip addr add 10.1.0.4/24 dev eth1
+
+  links:
+    - endpoints: ["h1:eth1", "sw:eth1"]
+    - endpoints: ["h2:eth1", "sw:eth2"]
+    - endpoints: ["h3:eth1", "sw:eth3"]
+    - endpoints: ["h4:eth1", "sw:eth4"]

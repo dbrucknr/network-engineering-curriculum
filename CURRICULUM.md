@@ -70,8 +70,9 @@ labs/
 - `ping`, `traceroute`, `tcpdump -i <if> -nn`, Wireshark basics
 - Network namespaces: `ip netns`, and how containerlab uses them
 
-**Lab 00: Revisit the quickstart.** Redeploy `quickstart/`, log in to both nodes,
-find the link between them, and capture traffic on it from the host.
+**Lab 00: Orientation** (`labs/00-orientation/`). Two Linux hosts and the SR Linux/cEOS
+pair from the quickstart. Practice the lifecycle, get into every node, trace a veth cable,
+and capture your first packets.
 
 **Done when**
 - [ ] You can deploy, inspect, and destroy a lab from memory.
@@ -95,9 +96,9 @@ L3 problems will look like magic.
 **Key concepts:** encapsulation, MAC address, broadcast domain, collision domain
 (historical), MAC address table, ARP request/reply, ARP cache, MTU.
 
-**Lab 01: One switch, several hosts.** Linux hosts attached to a Linux bridge.
-Watch ARP happen, inspect the bridge's MAC table, and see what happens when two
-hosts share an IP.
+**Lab 01: Ethernet & ARP** (`labs/01-ethernet-arp/`). Four hosts and a box you turn
+into a switch (a Linux bridge). Watch ARP happen, read the switch's MAC table, trigger
+unknown-unicast flooding, and see what duplicate IPs and duplicate MACs do.
 
 **Done when**
 - [ ] You can draw the encapsulation of an HTTP request from application down to Ethernet.

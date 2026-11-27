@@ -1,0 +1,27 @@
+# Lab 00: Orientation & Tooling
+# Two plain Linux hosts wired back-to-back, plus two vendor routers wired back-to-back.
+# Nothing is pre-configured beyond what containerlab does by default; that's the point.
+name: lab00
+
+topology:
+  nodes:
+    # Linux hosts (netshoot = Linux + a big toolbox: tcpdump, ip, ss, dig, iperf3, arping...)
+    h1:
+      kind: linux
+      image: nicolaka/netshoot:latest
+    h2:
+      kind: linux
+      image: nicolaka/netshoot:latest
+
+    # Vendor network operating systems running as containers
+    srl:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux:24.10
+    ceos:
+      kind: arista_ceos
+      image: ceos:4.32.0F
+
+  links:
+    # Each link is a virtual "cable" (a veth pair) between two container interfaces.
+    - endpoints: ["h1:eth1", "h2:eth1"]
+    - endpoints: ["srl:e1-1", "ceos:eth1"]
