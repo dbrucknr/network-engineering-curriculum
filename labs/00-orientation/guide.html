@@ -1054,7 +1054,7 @@ eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</
     <div class="cmd-item">
       <div class="cmd-line"><span class="pr">h1 ~ </span>ip neigh flush dev eth1</div>
       <dl class="parts">
-        <dt>flush</dt><dd>"Forget everything learned on eth1." The next ping will have to ask with ARP again. Step 11 uses this.</dd>
+        <dt>flush</dt><dd>"Forget everything learned on eth1." This doesn't break anything. The next time h1 sends something to h2, it notices the MAC is missing and asks with ARP again, automatically. The try-it below shows this, and step 11 uses it to make ARP happen on purpose.</dd>
       </dl>
     </div>
   </div>
@@ -1071,6 +1071,34 @@ eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</
   <div class="aside swe col">
     <strong>Software analogy</strong>
     <p>ARP is like DNS for one cable: a lookup from a logical name (IP) to a physical one (MAC), with a cache that expires. The difference is that there's no server. You shout the question and the owner answers.</p>
+  </div>
+
+  <h3>Try it: forget, then relearn</h3>
+  <p class="col">Watch h1 forget h2's MAC and then learn it again on its own. Run these four commands in your h1 window, one at a time.</p>
+  <div class="anno">
+    <div class="cmd">in your h1 window</div>
+<pre><span class="pr">h1 ~ </span>ip neigh show dev eth1
+192.168.0.2 lladdr aa:c1:ab:62:bf:99 STALE<span class="n">1</span>
+
+<span class="pr">h1 ~ </span>ip neigh flush dev eth1
+<span class="pr">h1 ~ </span>ip neigh show dev eth1
+<span class="pr">h1 ~ </span><span class="n">2</span>
+
+<span class="pr">h1 ~ </span>ping -c 1 192.168.0.2
+64 bytes from 192.168.0.2: <span class="dim">icmp_seq=1 ttl=64</span> time=0.058 ms<span class="n">3</span>
+
+<span class="pr">h1 ~ </span>ip neigh show dev eth1
+192.168.0.2 lladdr aa:c1:ab:62:bf:99 <span class="m ok">REACHABLE</span><span class="n">4</span></pre>
+    <ol class="callouts">
+      <li><span>1</span><span>Before: h1 remembers h2's MAC. (It says <code>STALE</code> or <code>REACHABLE</code> depending on how long ago the last ping was.)</span></li>
+      <li><span>2</span><span>After the flush, the command prints <strong>nothing at all</strong>, and you get the prompt straight back. An empty answer means "I know no neighbors on eth1." It isn't an error. Linux commands usually print nothing when there's nothing to show.</span></li>
+      <li><span>3</span><span>The ping still works. Before sending it, h1 saw it had no MAC for 192.168.0.2, sent the ARP question to everyone, and got h2's answer, all in a fraction of a millisecond.</span></li>
+      <li><span>4</span><span>The entry is back, freshly confirmed. Same MAC as before, because h2's interface didn't change.</span></li>
+    </ol>
+  </div>
+  <div class="aside swe col">
+    <strong>Software analogy</strong>
+    <p>Flushing is like clearing a cache. Nothing is lost, because the real answer still lives at the source (h2). The next lookup is a miss, so it goes back to the source, and the cache fills up again.</p>
   </div>
 </section>
 
