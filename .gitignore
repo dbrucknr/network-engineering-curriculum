@@ -2,3 +2,8 @@
 clab-*/
 .clab-*/
 *.bak
+
+# Site build
+node_modules/
+.vitepress/cache/
+.vitepress/dist/

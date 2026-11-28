@@ -13,9 +13,9 @@ The approach below replaced that. Write for a reader who is assumed to know noth
 skips nothing, and will call out any gap: if something wasn't shown or explained earlier
 on the page, it can't be referred to.
 
-- **Never use a concept before it's been explained.** Each lab's `guide.html` explains
-  everything that lab needs. Lab 00's guide (`labs/00-orientation/guide.html`, published as
-  the artifact "How h1 Reaches h2", https://claude.ai/artifact/DfvsQR37RSaEa9yy5DraGW)
+- **Never use a concept before it's been explained.** Each lab's `guide.md` explains
+  everything that lab needs. Lab 00's guide (`labs/00-orientation/guide.md`, published on the
+  course site at https://dbrucknr.github.io/network-engineering-curriculum/labs/00-orientation/guide)
   covers interfaces, veth, MAC, IP addresses, prefixes and private ranges, routing tables,
   ARP, the ping sequence, and five broken configs. Later labs can build on earlier guides.
 - **Never refer back to something the reader didn't do on the page** (for example, "earlier,
@@ -60,7 +60,7 @@ on the page, it can't be referred to.
 labs/NN-short-name/
   topology.clab.yml   # name: labNN (short, since containers are named clab-labNN-<node>)
   README.md           # objectives, diagram (ASCII or mermaid), deploy/destroy commands, file order
-  guide.html          # the visual walkthrough (also published as an artifact); read first
+  guide.md            # the visual walkthrough, rendered by the VitePress site; read first
   EXERCISES.md        # practice: Task → Look back at → Success looks like → Check
   configs/            # starting configs (only what's not part of the exercise)
   notes.md            # learner's notes TEMPLATE: headings matching EXERCISES.md, blanks only
@@ -69,11 +69,32 @@ labs/NN-short-name/
 - `notes.md` templates have one section per exercise with concrete blanks (a value, a small
   table, a "paste output here" block), a "What confused me" line in every section, and
   "Questions to ask" at the end. Never fill in answers.
-- **Lab 01 is still in the old hint-driven format.** Before the learner starts it, give it a
-  `guide.html` and rewrite EXERCISES.md and notes.md to match Lab 00 (and test them).
+- **Lab 01 is still in the old hint-driven format** and is excluded from the site
+  (`srcExclude` in `.vitepress/config.mjs`). Before the learner starts it, give it a `guide.md`
+  and rewrite EXERCISES.md and notes.md to match Lab 00, test them, then remove it from
+  `srcExclude` and add it to the sidebar.
 - Guides must not use the learner's real home network range in examples. Check the host
   with `ip -br addr` before choosing example ranges. A misconfigured lab packet can escape
   to the host through the default route and reach real devices.
+
+## The course site (VitePress)
+
+- The site is built from the repo's Markdown: `CURRICULUM.md`, and each lab's `README.md`
+  (served as the lab's index page), `guide.md` and `EXERCISES.md`. `index.md` is the home page.
+  The root `README.md`, `CLAUDE.md`, every `notes.md`, `quickstart/` and unfinished labs are
+  excluded in `.vitepress/config.mjs`. Add each new lab to the sidebar there.
+- Guides are Markdown with raw HTML blocks for the guide components, styled by
+  `.vitepress/theme/custom.css`: `.cmds` (command breakdowns), `.anno` (annotated output),
+  `.case` (broken configs), `.aside` (callouts), inline SVG figures. Interactive tools are Vue
+  components in `.vitepress/theme/components/`, registered in `theme/index.js`.
+- Inside HTML blocks: **no blank lines** (markdown-it ends the block and the rest renders as
+  Markdown). Inside `<pre>`, write an empty line as `<span></span>`. Keep headings as Markdown
+  (`##` parts, `###` steps with `{#id}`, `####` subsections) so they appear in the outline.
+- Check with `npm run docs:build` (fails on broken pages and dead links) and look at the result
+  with `npm run docs:preview` (restart it after each rebuild; it caches file names).
+  Headless screenshots work: `firefox --headless --window-size=1400,1000 --screenshot out.png URL`.
+- Pushing to `main` deploys via `.github/workflows/deploy-site.yml`. The claude.ai artifact
+  copy of the Lab 00 guide is retired; don't update it.
 
 ## Git branches: shared curriculum vs. personal journal
 
