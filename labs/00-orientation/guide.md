@@ -1,15 +1,25 @@
 ---
-title: How h1 reaches h2
+title: Connect Two Linux Hosts
 outline: [2, 3]
 ---
 
-# How h1 reaches h2
+# Connect Two Linux Hosts
 
 <p class="eyebrow">Lab 00 guide</p>
 
-A step-by-step walkthrough of Lab 00. The lab contains two small pretend computers named **h1** and **h2** (short for "host 1" and "host 2"; step 1 explains where the names come from). You'll start the lab, look inside, connect h1 to h2, watch them talk, then break the setup on purpose five different ways.
+In this lab you build the smallest possible network: two Linux computers joined by a single cable. You'll start the lab, look at how each computer connects to the network, give both computers addresses, and send a ping from one to the other. Then you'll watch that ping cross the cable frame by frame, and break the setup in five common ways so you can recognize each mistake later.
 
-You need a Linux terminal with Docker and containerlab installed, plus a copy of this course. If you don't have those yet, start with [Set up your computer](../../SETUP.md). Time: about an hour if you run everything, 25 minutes to just read.
+The two computers are named **h1** and **h2**, short for "host 1" and "host 2." Step 1 shows where those names come from.
+
+**What you'll learn**
+
+- what network interfaces and cables are, and how to inspect them
+- MAC addresses, IP addresses, and what a prefix like `/24` means
+- how a computer decides where to send traffic (its routing table)
+- how computers find each other's MAC addresses (ARP)
+- how to watch traffic with `tcpdump`, and diagnose common addressing mistakes
+
+**You'll need:** a Linux terminal with Docker and containerlab installed, plus a copy of this course. If you don't have those yet, start with [Set up your computer](../../SETUP.md). About an hour if you run everything, 25 minutes to just read.
 
 ## Before you start
 

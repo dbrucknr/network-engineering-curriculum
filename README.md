@@ -9,7 +9,7 @@ following step-by-step guides that show every command with its real output.
 ## Start here
 
 1. **[Set up your computer](SETUP.md):** install Docker and containerlab, and get the lab images.
-2. **[Lab 00 guide: How h1 reaches h2](labs/00-orientation/guide.md):** your first lab. Best
+2. **[Lab 00 guide: Connect Two Linux Hosts](labs/00-orientation/guide.md):** your first lab. Best
    read [on the website](https://dbrucknr.github.io/network-engineering-curriculum/labs/00-orientation/guide),
    where the diagrams and interactive tools work.
 3. **[The curriculum](CURRICULUM.md):** the full plan, module by module.

@@ -47,7 +47,7 @@ If SSH is refused, wait a bit and try again.
 
 | Order | File | What it is |
 |---|---|---|
-| 1 | [Guide: How h1 reaches h2](guide.md) | **The walkthrough.** Start here. Starts the lab, connects h1 to h2, and covers five common mistakes. Read it on the [course site](https://dbrucknr.github.io/network-engineering-curriculum/labs/00-orientation/guide), where the diagrams and interactive tools work. |
+| 1 | [Guide: Connect Two Linux Hosts](guide.md) | **The walkthrough.** Start here. Starts the lab, connects h1 to h2, and covers five common mistakes. Read it on the [course site](https://dbrucknr.github.io/network-engineering-curriculum/labs/00-orientation/guide), where the diagrams and interactive tools work. |
 | 2 | [Exercises](EXERCISES.md) | **Practice.** The same skills with new addresses. Keep the guide open next to it. |
 | 3 | [`notes.md`](notes.md) | **Your notes.** Fill in the blanks as you do the exercises. |
 

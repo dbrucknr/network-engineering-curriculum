@@ -41,7 +41,7 @@ export default defineConfig({
         text: "Lab 00: Orientation",
         items: [
           { text: "Overview", link: "/labs/00-orientation/" },
-          { text: "Guide: How h1 reaches h2", link: "/labs/00-orientation/guide" },
+          { text: "Guide: Connect two Linux hosts", link: "/labs/00-orientation/guide" },
           { text: "Exercises", link: "/labs/00-orientation/EXERCISES" },
         ],
       },

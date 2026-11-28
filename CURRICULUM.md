@@ -8,9 +8,9 @@ Every module pairs concepts with a hands-on containerlab lab.
 
 ## How to use this curriculum
 
-**Start here:** Lab 00's guide, [How h1 reaches h2](labs/00-orientation/guide.md)
-("How h1 reaches h2"). It walks you through the lab and explains the handful of ideas
-every later lab depends on.
+**Start here:** [Set up your computer](SETUP.md), then Lab 00's guide,
+[Connect Two Linux Hosts](labs/00-orientation/guide.md). It walks you through the lab and
+explains the handful of ideas every later lab depends on.
 
 **The loop for every module:**
 

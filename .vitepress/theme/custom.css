@@ -249,7 +249,7 @@
    grow, but keep plain paragraphs and lists at a comfortable reading width. */
 :root {
   --vp-sidebar-width: 300px;      /* default 272px; the site title didn't fit */
-  --vp-layout-max-width: 1800px;  /* default 1440px */
+  --vp-layout-max-width: 100vw;   /* default 1440px; full width keeps the sidebar a fixed 300px at the left edge */
 }
 .VPDoc.has-aside .content-container {
   max-width: 1040px !important;   /* default 688px */
@@ -258,4 +258,10 @@
 .vp-doc > div > ul,
 .vp-doc > div > ol {
   max-width: 76ch;
+}
+/* Keep the article and its "On this page" outline together on very wide screens. */
+@media (min-width: 1280px) {
+  .VPDoc.has-aside .container {
+    max-width: 1440px !important;
+  }
 }

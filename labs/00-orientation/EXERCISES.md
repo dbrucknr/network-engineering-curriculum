@@ -1,6 +1,6 @@
 # Lab 00: Exercises
 
-**Do the guide first:** [How h1 reaches h2](guide.md). These exercises practice the same
+**Do the guide first:** [Connect Two Linux Hosts](guide.md). These exercises practice the same
 skills with new addresses. Keep the guide open next to this page. Its **cheat sheet** at
 the bottom lists every command.
 
