@@ -278,14 +278,14 @@ footer { border-top: 1px solid var(--line); padding-top: 1.5rem; color: var(--mu
 <header class="hero">
   <span class="eyebrow">Network engineering curriculum · Lab 00 guide</span>
   <h1>How h1 reaches h2</h1>
-  <p class="lede col">A step-by-step walkthrough of Lab 00. You'll start the lab, look at what's inside, connect two machines, watch them talk, then break the setup on purpose five different ways. Every command is spelled out word by word, and nothing is used before it's explained.</p>
-  <p class="col" style="color:var(--muted)">Assumed knowledge: none. You need a terminal and this repo. Time: about an hour if you run everything, 25 minutes to just read.</p>
+  <p class="lede col">A step-by-step walkthrough of Lab 00. The lab contains two small pretend computers named <strong>h1</strong> and <strong>h2</strong> (short for "host 1" and "host 2"; step 1 explains where the names come from). You'll start the lab, look inside, connect h1 to h2, watch them talk, then break the setup on purpose five different ways.</p>
+  <p class="col" style="color:var(--muted)">You need a terminal and this repo. Time: about an hour if you run everything, 25 minutes to just read.</p>
 </header>
 
 <nav class="toc" aria-label="Contents">
   <div><strong>Start</strong>
     <a href="#conventions"><span>0</span>How to read this guide</a>
-    <a href="#s1"><span>1</span>Start the lab</a>
+    <a href="#s1"><span>1</span>Meet the lab, then start it</a>
     <a href="#s2"><span>2</span>Step inside h1</a>
   </div>
   <div><strong>Look around</strong>
@@ -340,24 +340,84 @@ footer { border-top: 1px solid var(--line); padding-top: 1.5rem; color: var(--mu
 
 <!-- 1 -->
 <section id="s1">
-  <div class="sec-head"><span class="sec-num">1</span><h2>Start the lab</h2></div>
+  <div class="sec-head"><span class="sec-num">1</span><h2>Meet the lab, then start it</h2></div>
+
+  <div class="col">
+    <p>The lab's machines aren't real computers. Each one is a <strong>container</strong>: a small, sealed-off pretend computer running inside your real one, with its own programs and its own network settings. <strong>Docker</strong> is the program that runs containers, and <strong>containerlab</strong> is a program that uses Docker to build whole networks out of them.</p>
+    <p>A containerlab lab is described by one text file, <code>topology.clab.yml</code>. It lists the machines (each one is called a <strong>node</strong>) and the cables between them. Every name you'll use in this guide comes from that file, so look at it first.</p>
+  </div>
 
   <div class="cmds">
     <div class="title">Commands in this step</div>
     <div class="cmd-item">
       <div class="cmd-line"><span class="pr">$ </span>cd labs/00-orientation</div>
       <dl class="parts">
-        <dt>cd</dt><dd>"change directory": move your terminal into a folder.</dd>
-        <dt>labs/00-orientation</dt><dd>The Lab 00 folder, from the top of this repo. It contains <code>topology.clab.yml</code>, the file that describes the lab.</dd>
+        <dt>cd</dt><dd>"Change directory": move your terminal into a folder.</dd>
+        <dt>labs/00-orientation</dt><dd>The Lab 00 folder, relative to the top of this repo.</dd>
       </dl>
     </div>
+    <div class="cmd-item">
+      <div class="cmd-line"><span class="pr">$ </span>cat topology.clab.yml</div>
+      <dl class="parts">
+        <dt>cat</dt><dd>Prints a file's contents to the terminal. It only reads the file and changes nothing.</dd>
+        <dt>topology.clab.yml</dt><dd>The file that describes the lab.</dd>
+      </dl>
+      <p class="why"><b>Why:</b> to see what you're about to build before you build it.</p>
+    </div>
+  </div>
+
+  <div class="anno">
+    <div class="cmd">output of <b>cat topology.clab.yml</b> (comments removed)</div>
+<pre>name: <span class="m ac">lab00</span><span class="n">1</span>
+
+topology:
+  nodes:
+    <span class="m ac">h1</span><span class="n">2</span>:
+      kind: <span class="m ac">linux</span><span class="n">3</span>
+      image: <span class="dim">nicolaka/netshoot:latest</span><span class="n">4</span>
+    <span class="m ac">h2</span>:
+      kind: linux
+      image: <span class="dim">nicolaka/netshoot:latest</span>
+    <span class="m ac">srl</span><span class="n">5</span>:
+      kind: nokia_srlinux
+      image: <span class="dim">ghcr.io/nokia/srlinux:24.10</span>
+    <span class="m ac">ceos</span>:
+      kind: arista_ceos
+      image: <span class="dim">ceos:4.32.0F</span>
+
+  links:
+    - endpoints: [<span class="m ac">"h1:eth1", "h2:eth1"</span>]<span class="n">6</span>
+    - endpoints: ["srl:e1-1", "ceos:eth1"]</pre>
+    <ol class="callouts">
+      <li><span>1</span><span><strong>The lab's name.</strong> It becomes part of every container's name in a moment.</span></li>
+      <li><span>2</span><span><strong>A node's name.</strong> The lab author picked <code>h1</code>. It's just a label: rename it <code>alice</code> here and every command in this guide would say <code>alice</code> instead.</span></li>
+      <li><span>3</span><span><strong>What kind of machine it is.</strong> <code>linux</code> means a plain Linux computer.</span></li>
+      <li class="ignore"><span>4</span><span><span class="tag-ignore">ignore for now</span>Which software package the container starts from. <code>netshoot</code> is Linux with a big set of network tools already installed.</span></li>
+      <li><span>5</span><span>Two more nodes, of different kinds. See the table below. This guide doesn't use them, and Exercise 2 introduces them.</span></li>
+      <li><span>6</span><span><strong>A cable.</strong> It joins h1's interface <code>eth1</code> to h2's interface <code>eth1</code>. (An <em>interface</em> is a network connection point on a machine, explained in step 3.) The second line is a separate cable joining srl to ceos.</span></li>
+    </ol>
+  </div>
+
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Node</th><th>Short for</th><th>What it is</th></tr></thead>
+      <tbody>
+        <tr><td><code>h1</code>, <code>h2</code></td><td>"host 1," "host 2"</td><td>Plain Linux computers. In networking, a <strong>host</strong> is any machine that sends and receives its own traffic: a laptop, a server, a phone. Numbering hosts h1, h2, h3… is a common convention in labs and textbooks.</td></tr>
+        <tr><td><code>srl</code></td><td>Nokia <strong>SR Linux</strong></td><td>A <strong>network device</strong>: a machine whose job is to pass other machines' traffic along, rather than send its own. This is Nokia's software for one.</td></tr>
+        <tr><td><code>ceos</code></td><td>Arista <strong>cEOS</strong> ("containerized EOS")</td><td>Another network device: Arista's software, packaged to run as a container.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cmds">
+    <div class="title">Commands in this step (continued)</div>
     <div class="cmd-item">
       <div class="cmd-line"><span class="pr">$ </span>containerlab deploy</div>
       <dl class="parts">
         <dt>containerlab</dt><dd>The program that builds network labs out of containers.</dd>
         <dt>deploy</dt><dd>"Build and start the lab described in this folder." It finds <code>topology.clab.yml</code> by itself.</dd>
       </dl>
-      <p class="why"><b>Why:</b> nothing exists until you deploy. This creates the machines and the cables between them.</p>
+      <p class="why"><b>Why:</b> the file is only a description, and nothing exists until you deploy. This creates the containers and the cables between them.</p>
     </div>
   </div>
 
@@ -369,8 +429,8 @@ footer { border-top: 1px solid var(--line); padding-top: 1.5rem; color: var(--mu
 │ clab-lab00-h2   │ linux                       │ running │ 172.20.20.4       │
 │ clab-lab00-srl  │ nokia_srlinux               │ running │ 172.20.20.5       │</pre>
     <ol class="callouts">
-      <li><span>1</span><span><strong>Name.</strong> Each lab machine (called a <strong>node</strong>) is a Docker container named <code>clab-&lt;lab&gt;-&lt;node&gt;</code>. You'll type these names often.</span></li>
-      <li><span>2</span><span><strong>Kind.</strong> <code>linux</code> = a small Linux computer. <code>arista_ceos</code> and <code>nokia_srlinux</code> are network devices from two vendors. This guide only uses h1 and h2. The exercises use the other two.</span></li>
+      <li><span>1</span><span><strong>Container name.</strong> containerlab names each container <code>clab-</code> + the lab name + <code>-</code> + the node name. So lab <code>lab00</code> + node <code>h1</code> = <code>clab-lab00-h1</code>. You'll type these names often.</span></li>
+      <li><span>2</span><span><strong>Kind</strong>, copied from the topology file (see the table above).</span></li>
       <li><span>3</span><span><strong>State.</strong> <code>running</code> means it started.</span></li>
       <li><span>4</span><span><strong>Management address.</strong> The address you use to reach each node. It isn't part of the experiment (see below).</span></li>
     </ol>
@@ -1331,7 +1391,7 @@ IP 192.168.0.1 &gt; 192.168.0.2: ICMP echo request, ...     <span class="pr"># r
 </section>
 
 <footer>
-  <p><strong>Next:</strong> <code>EXERCISES.md</code> in this folder. It gives you the same skills as practice with different addresses and fewer instructions. Keep this guide open next to it and use the cheat sheet.</p>
+  <p><strong>Next:</strong> <code>EXERCISES.md</code> in this folder. It practices these skills with different addresses. Keep this guide open next to it and use the cheat sheet.</p>
   <p>Comes back in: MAC addresses, broadcast and ARP in Module 1 (Lab 01) · other street sizes in Module 2 · routers and reaching other streets in Module 3.</p>
 </footer>
 

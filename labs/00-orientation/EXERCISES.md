@@ -1,13 +1,13 @@
 # Lab 00: Exercises
 
 **Do the guide first:** [`guide.html`](guide.html) (open it with `xdg-open guide.html` from this
-folder). These exercises practice the same skills with new addresses and less hand-holding.
+folder). These exercises practice the same skills with new addresses.
 Keep the guide open next to this file. Its **cheat sheet** at the bottom lists every command.
 
 ## How each exercise works
 
-- **Task:** what to do. Exercises 1–6 only use commands from the guide. Anything new
-  (exercises 2, 7 and 8) is explained in full here.
+- **Task:** what to do. Most exercises use only commands from the guide. Exercises 2, 7
+  and 8 cover things the guide doesn't, so they include full instructions.
 - **Look back at:** the guide step that shows how.
 - **Success looks like:** how to tell you got it right.
 - **Check:** one question with exactly where to find the answer. Write it in `notes.md`.

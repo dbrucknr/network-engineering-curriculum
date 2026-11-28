@@ -44,8 +44,8 @@ If SSH is refused, wait a bit and try again.
 
 | Order | File | What it is |
 |---|---|---|
-| 1 | [`guide.html`](guide.html) | **The walkthrough.** Start here. Every command explained word by word, with real output, then five broken setups to recognize. Open it with `xdg-open guide.html` from this folder. |
-| 2 | [`EXERCISES.md`](EXERCISES.md) | **Practice.** The same skills with new addresses and less hand-holding. Keep the guide open next to it. |
+| 1 | [`guide.html`](guide.html) | **The walkthrough.** Start here. Starts the lab, connects h1 to h2, and covers five common mistakes. Open it with `xdg-open guide.html` from this folder. |
+| 2 | [`EXERCISES.md`](EXERCISES.md) | **Practice.** The same skills with new addresses. Keep the guide open next to it. |
 | 3 | [`notes.md`](notes.md) | **Your notes.** Fill in the blanks as you do the exercises. |
 
 ## What you'll be able to do afterward
