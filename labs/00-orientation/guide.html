@@ -315,7 +315,7 @@ footer { border-top: 1px solid var(--line); padding-top: 1.5rem; color: var(--mu
     <div>
       <strong>Commands on your computer</strong>
       <div class="cmd-line"><span class="pr">$ </span>containerlab deploy</div>
-      <p>A line starting with <code>$</code> runs in a normal terminal on your computer. Type only what comes <em>after</em> the <code>$</code>.</p>
+      <p>A line starting with <code>$</code> runs in a normal terminal on your computer. Type only what comes <em>after</em> the <code>$</code>. If your prompt says <code>h1 ~</code>, you're inside h1, not on your computer: type <code>exit</code> first.</p>
     </div>
     <div>
       <strong>Commands inside a lab machine</strong>
@@ -539,16 +539,25 @@ topology:
       <p class="why"><b>You'll know it worked</b> when your prompt changes to <code>h1 ~</code>. To leave, type <code>exit</code>.</p>
     </div>
     <div class="cmd-item">
+      <span class="where">Run this on your computer. If your prompt still says <code>h1 ~</code>, type <code>exit</code> first, or use another terminal window.</span>
       <div class="cmd-line"><span class="pr">$ </span>docker exec clab-lab00-h2 ip -br link</div>
       <dl class="parts">
-        <dt>(no -it)</dt><dd>Runs <em>one</em> command inside the container, prints the output, and comes back to your computer. Useful for quick checks on several nodes without opening a shell in each.</dd>
+        <dt>(no -it)</dt><dd>Runs <em>one</em> command inside the container, prints the output, and comes back to your computer. Your prompt never changes. Useful for quick checks on several nodes without opening a shell in each.</dd>
         <dt>ip -br link</dt><dd>The command to run inside h2. It's explained in the next step.</dd>
       </dl>
     </div>
   </div>
+  <div class="anno">
+    <div class="cmd">what you'll see if you run it from inside h1 by mistake</div>
+<pre><span class="pr">h1 ~ </span>docker exec clab-lab00-h2 ip -br link
+<span class="m bad">zsh:1: command not found: docker</span><span class="n">1</span></pre>
+    <ol class="callouts">
+      <li><span>1</span><span>Docker is installed on your computer, not inside the lab machines. Any <code>$</code> command has to be typed at your computer's prompt.</span></li>
+    </ol>
+  </div>
   <div class="aside col">
-    <strong>Tip</strong>
-    <p>Open one terminal window for h1 and another for h2, and keep both open. Step 11 needs two windows at the same time anyway.</p>
+    <strong>Tip: three terminal windows</strong>
+    <p>Keep one window inside <strong>h1</strong> (<code>h1 ~</code>), one inside <strong>h2</strong> (<code>h2 ~</code>), and one on <strong>your computer</strong> (<code>$</code>) for everything else. Then each command in this guide goes in the window whose prompt matches the one shown, and you never have to <code>exit</code> back and forth.</p>
   </div>
   <div class="aside col">
     <strong>Why docker exec, and not SSH?</strong>
@@ -1030,28 +1039,27 @@ eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</
 <!-- 11 -->
 <section id="s11">
   <div class="sec-head"><span class="sec-num">11</span><h2>Watch the ping on the cable</h2></div>
-  <p class="col">Now you'll watch the actual frames go by. You need <strong>two terminal windows</strong>: one watching h2's end of the cable, and one sending the ping from h1.</p>
+  <p class="col">Now you'll watch the actual frames go by. You need <strong>two windows at the same time</strong>: your h2 window listens to h2's end of the cable while your h1 window sends the ping. (If you closed them, step 2 shows how to open a shell in each.)</p>
 
   <div class="cmds">
     <div class="title">Commands in this step</div>
     <div class="cmd-item">
-      <span class="where">Window 1, start this first and leave it running</span>
-      <div class="cmd-line"><span class="pr">$ </span>docker exec -it clab-lab00-h2 tcpdump -nn -e -i eth1</div>
+      <span class="where">In your h2 window: start this first and leave it running</span>
+      <div class="cmd-line"><span class="pr">h2 ~ </span>tcpdump -nn -e -i eth1</div>
       <dl class="parts">
         <dt>tcpdump</dt><dd>Prints a line for every frame that passes through an interface. It's a microphone held to the cable.</dd>
         <dt>-nn</dt><dd>Show raw numbers. Don't try to turn addresses into names, which is slow and hides what you want to see.</dd>
         <dt>-e</dt><dd>Include the MAC addresses on each line. You want them here.</dd>
         <dt>-i eth1</dt><dd>Which interface to listen on: h2's end of the lab cable.</dd>
       </dl>
-      <p class="why">Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to stop it afterward.</p>
+      <p class="why">It prints nothing until traffic appears. That's normal, so leave it waiting. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to stop it afterward.</p>
     </div>
     <div class="cmd-item">
-      <span class="where">Window 2</span>
-      <div class="cmd-line"><span class="pr">$ </span>docker exec clab-lab00-h1 sh -c 'ip neigh flush dev eth1; ping -c 1 192.168.0.2'</div>
+      <span class="where">In your h1 window</span>
+      <div class="cmd-line"><span class="pr">h1 ~ </span>ip neigh flush dev eth1; ping -c 1 192.168.0.2</div>
       <dl class="parts">
-        <dt>sh -c '…'</dt><dd>Runs the quoted text as commands inside h1. It's a way to run two commands with one <code>docker exec</code>.</dd>
-        <dt>ip neigh flush dev eth1</dt><dd>Make h1 forget h2's MAC, so you get to see ARP happen.</dd>
-        <dt>;</dt><dd>"Then":  run the next command.</dd>
+        <dt>ip neigh flush dev eth1</dt><dd>Make h1 forget h2's MAC (step 10), so you get to see ARP happen.</dd>
+        <dt>;</dt><dd>"Then": run the next command. Two commands on one line.</dd>
         <dt>ping -c 1 192.168.0.2</dt><dd>Exactly one ping, so the output stays short.</dd>
       </dl>
     </div>
@@ -1101,7 +1109,7 @@ eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</
   </figure>
 
   <div class="anno">
-    <div class="cmd">Window 1 output (real capture)</div>
+    <div class="cmd">what appears in your h2 window (real capture)</div>
 <pre><span class="dim">21:31:32.226345</span><span class="n">1</span> <span class="m l2">aa:c1:ab:6a:fb:98 &gt; ff:ff:ff:ff:ff:ff</span><span class="n">2</span>, ethertype <span class="m l2">ARP</span> (0x0806)<span class="n">3</span>, <span class="dim">length 42</span>: Request who-has 192.168.0.2 tell 192.168.0.1<span class="dim">, length 28</span>
 <span class="dim">21:31:32.226350</span>  <span class="m l2">aa:c1:ab:62:bf:99 &gt; aa:c1:ab:6a:fb:98</span>, ethertype <span class="m l2">ARP</span> (0x0806), <span class="dim">length 42</span>: Reply 192.168.0.2 is-at aa:c1:ab:62:bf:99<span class="dim">, length 28</span>
 <span class="dim">21:31:32.226354</span>  <span class="m l2">aa:c1:ab:6a:fb:98 &gt; aa:c1:ab:62:bf:99</span>, ethertype <span class="m l3">IPv4</span> (0x0800), <span class="dim">length 98</span>: <span class="m l3">192.168.0.1 &gt; 192.168.0.2</span><span class="n">4</span>: <span class="m l4">ICMP echo request</span><span class="n">5</span>, <span class="dim">id 18416, seq 1, length 64</span>
