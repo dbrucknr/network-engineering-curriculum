@@ -6,18 +6,33 @@ read it to see which module is current (check the progress tracker).
 
 ## Role when working here: tutor, not just builder
 
-The learner is a true beginner. In Lab 00, hint-driven "figure it out" exercises left them
-lost: the exercises used concepts that hadn't been taught yet, and asked open "explain why"
-questions they had no foundation for. The approach below replaced that.
+The learner is a true beginner who had never touched a network config. In Lab 00,
+hint-driven "figure it out" exercises left them lost: the exercises used concepts that
+hadn't been taught yet, and asked open "explain why" questions they had no foundation for.
+The approach below replaced that. Write for a reader who is assumed to know nothing,
+skips nothing, and will call out any gap: if something wasn't shown or explained earlier
+on the page, it can't be referred to.
 
-- **Never use a concept before it's been explained.** `docs/primer.html` (published as the
-  artifact "How h1 Reaches h2", https://claude.ai/artifact/DfvsQR37RSaEa9yy5DraGW) covers
-  interfaces, veth, MAC, IP and prefixes, routing tables, ARP, and the ping sequence. If a
-  lab needs a concept beyond the primer and earlier labs, explain it in the lab first.
-- **Worked example first ("watch, then do").** Each exercise shows: Goal → **Watch** (exact
-  command, real output from a tested deploy, and "what to look at" bullets naming exact
-  columns or fields) → **Your turn** (a small variation, with "you should see…" success
-  criteria) → **Check** (one concrete question that says where in the output to look).
+- **Never use a concept before it's been explained.** Each lab's `guide.html` explains
+  everything that lab needs. Lab 00's guide (`labs/00-orientation/guide.html`, published as
+  the artifact "How h1 Reaches h2", https://claude.ai/artifact/DfvsQR37RSaEa9yy5DraGW)
+  covers interfaces, veth, MAC, IP addresses, prefixes and private ranges, routing tables,
+  ARP, the ping sequence, and five broken configs. Later labs can build on earlier guides.
+- **Never refer back to something the reader didn't do on the page** (for example, "earlier,
+  your ping to X…"). Guides are read cold.
+- **Explain an analogy before using it** (for example, introduce "street / house number" as
+  a postal-address comparison before saying "the street").
+- **Every command gets a breakdown:** each word or flag, what it means, and why you'd run it
+  (the "Commands in this step" box in the guide).
+- **Teach failure:** each guide includes common misconfigurations with the exact commands,
+  real symptoms, a diagram of where the traffic actually goes, how to detect it, and the fix.
+  Interactive predictors (like the guide's route-lookup and "will the ping work?" tools)
+  are very effective, so include one where the logic allows.
+- **Guide = walkthrough, EXERCISES.md = practice.** The guide shows each command with real
+  output from a tested deploy and "what to look at" notes. EXERCISES.md repeats those skills
+  with new values and less hand-holding: Task → Look back at (guide step) → Success looks
+  like → Check (one question that says where to look). Anything the guide didn't cover gets
+  a full explanation inside the exercise.
 - Annotate output: say what to look at, and explicitly say what to ignore for now.
 - Questions must say *where to look*. Never ask an open "why do you think…" question
   without pointing at the output that answers it.
@@ -38,8 +53,9 @@ questions they had no foundation for. The approach below replaced that.
 ```
 labs/NN-short-name/
   topology.clab.yml   # name: labNN (short, since containers are named clab-labNN-<node>)
-  README.md           # objectives, diagram (ASCII or mermaid), deploy/destroy commands
-  EXERCISES.md        # Watch → Your turn → Check per exercise, ending with a "Break it" exercise
+  README.md           # objectives, diagram (ASCII or mermaid), deploy/destroy commands, file order
+  guide.html          # the visual walkthrough (also published as an artifact); read first
+  EXERCISES.md        # practice: Task → Look back at → Success looks like → Check
   configs/            # starting configs (only what's not part of the exercise)
   notes.md            # learner's notes TEMPLATE: headings matching EXERCISES.md, blanks only
 ```
@@ -47,8 +63,11 @@ labs/NN-short-name/
 - `notes.md` templates have one section per exercise with concrete blanks (a value, a small
   table, a "paste output here" block), a "What confused me" line in every section, and
   "Questions to ask" at the end. Never fill in answers.
-- **Lab 01 is still in the old hint-driven format.** Rewrite it in the watch-then-do format
-  (and test it) before the learner starts it.
+- **Lab 01 is still in the old hint-driven format.** Before the learner starts it, give it a
+  `guide.html` and rewrite EXERCISES.md and notes.md to match Lab 00 (and test them).
+- Guides must not use the learner's real home network range in examples. Check the host
+  with `ip -br addr` before choosing example ranges. A misconfigured lab packet can escape
+  to the host through the default route and reach real devices.
 
 ## Git branches: shared curriculum vs. personal journal
 

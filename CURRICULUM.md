@@ -8,8 +8,9 @@ Every module pairs concepts with a hands-on containerlab lab.
 
 ## How to use this curriculum
 
-**Start here:** read the primer, [`docs/primer.html`](docs/primer.html) ("How h1 reaches h2"),
-before Lab 00. It explains the handful of ideas every lab depends on.
+**Start here:** Lab 00's guide, [`labs/00-orientation/guide.html`](labs/00-orientation/guide.html)
+("How h1 reaches h2"). It walks you through the lab and explains the handful of ideas
+every later lab depends on.
 
 **The loop for every module:**
 
@@ -34,7 +35,8 @@ labs/
   NN-short-name/
     topology.clab.yml   # the containerlab topology
     README.md           # what the lab models and how to deploy it
-    EXERCISES.md        # tasks, with collapsible hints
+    guide.html          # step-by-step visual walkthrough: read and follow this first
+    EXERCISES.md        # practice on your own, keeping the guide open
     configs/            # starting configs, if any
     notes.md            # YOUR notes and explanations
 ```
