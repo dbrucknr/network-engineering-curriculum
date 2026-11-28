@@ -560,6 +560,9 @@ topology:
   <div class="aside col">
     <strong>Tip: three terminal windows</strong>
     <p>Keep one window inside <strong>h1</strong> (<code>h1 ~</code>), one inside <strong>h2</strong> (<code>h2 ~</code>), and one on <strong>your computer</strong> (<code>$</code>) for everything else. Then each command in this guide goes in the window whose prompt matches the one shown, and you never have to <code>exit</code> back and forth.</p>
+    <p>To set this up, open three terminal windows. In the first, run the h1 command above. In the second, run the same command with h2's name instead:</p>
+    <div class="cmd-line"><span class="pr">$ </span>docker exec -it clab-lab00-h2 zsh</div>
+    <p>Its prompt changes to <code>h2 ~</code>. Leave the third window as it is, on your computer.</p>
   </div>
   <div class="aside col">
     <strong>Why docker exec, and not SSH?</strong>
@@ -940,6 +943,14 @@ eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</
 
   <div class="cmds">
     <div class="title">Commands in this step</div>
+    <div class="cmd-item">
+      <span class="where">Skip this if you already have a window whose prompt says <code>h2 ~</code></span>
+      <div class="cmd-line"><span class="pr">$ </span>docker exec -it clab-lab00-h2 zsh</div>
+      <dl class="parts">
+        <dt>clab-lab00-h2</dt><dd>The same command you used to get into h1 in step 2, with h2's container name. Run it in a window that's on your computer.</dd>
+      </dl>
+      <p class="why"><b>You'll know it worked</b> when the prompt changes to <code>h2 ~</code>. Every <code>h2 ~</code> command from here on goes in this window.</p>
+    </div>
     <div class="cmd-item">
       <div class="cmd-line"><span class="pr">h2 ~ </span>ip addr add 192.168.0.2/24 dev eth1</div>
       <dl class="parts">
