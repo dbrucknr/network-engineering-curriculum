@@ -544,7 +544,7 @@ topology:
       <span class="where">Run this on your computer. If your prompt still says <code>h1 ~</code>, type <code>exit</code> first, or use another terminal window.</span>
       <div class="cmd-line"><span class="pr">$ </span>docker exec clab-lab00-h2 ip -br link</div>
       <dl class="parts">
-        <dt>(no -it)</dt><dd>Runs <em>one</em> command inside the container, prints the output, and comes back to your computer. Your prompt never changes. Useful for quick checks on several nodes without opening a shell in each.</dd>
+        <dt>(no -it)</dt><dd>Runs <em>one</em> command inside the container, prints the output, and comes back to your computer. Your prompt never changes. Useful for quick checks on several nodes without opening a shell in each. Use it for commands that finish on their own, like this one. For a command that keeps running and prints as it goes, such as <code>tcpdump</code> in step 11, use <code>-it</code> or a shell inside the node. Without a terminal, its output can arrive late, in one batch (step 11 explains why).</dd>
         <dt>ip -br link</dt><dd>The command to run inside h2. It's explained in the next step.</dd>
       </dl>
     </div>
@@ -862,6 +862,7 @@ eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</
       <li><span>1</span><span>h1 is now house <code>.1</code> on street <code>192.168.0</code>, on eth1. (<code>show eth1</code> limits the output to that interface.)</span></li>
     </ol>
   </div>
+
 </section>
 
 <!-- 8 -->
@@ -933,6 +934,32 @@ eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</
       </table>
     </div>
     <div class="bits" id="bits" aria-label="Bit-by-bit comparison of the destination with the lab street"></div>
+  </div>
+
+  <h3>One interface, several addresses</h3>
+  <p class="col">An interface can hold more than one IP address. <code>eth1</code> already does, since the <code>fe80::</code> IPv6 address sits next to the one you added. Each <code>ip addr add</code> (step 7) adds to what's there rather than replacing it. Here's h1 with a second IPv4 address on a different street. <strong>You don't need to run this.</strong> If you do, remove the extra address afterward with <code>ip addr del 10.30.0.1/24 dev eth1</code>.</p>
+  <div class="anno">
+    <div class="cmd">on h1, after also running <code>ip addr add 10.30.0.1/24 dev eth1</code></div>
+<pre><span class="pr">h1 ~ </span>ip -br addr show eth1
+eth1@if45        UP             <span class="m l3">192.168.0.1/24 10.30.0.1/24</span><span class="n">1</span> <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</span>
+
+<span class="pr">h1 ~ </span>ip route
+<span class="dim">default via 172.20.20.1 dev eth0
+172.20.20.0/24 dev eth0 proto kernel scope link src 172.20.20.3</span>
+<span class="m l3">10.30.0.0/24</span> dev eth1 proto kernel scope link src 10.30.0.1<span class="n">2</span>
+<span class="m l3">192.168.0.0/24</span> dev eth1 proto kernel scope link src 192.168.0.1</pre>
+    <ol class="callouts">
+      <li><span>1</span><span>Two IPv4 addresses on one interface. h1 is now house .1 on <em>two</em> streets, both reached through the same cable.</span></li>
+      <li><span>2</span><span>Each address brings its own automatic route, just like the one explained above. Both streets go out <code>eth1</code>.</span></li>
+    </ol>
+  </div>
+  <div class="col">
+    <p>The interface still has <strong>one MAC address</strong>, so all its IP addresses share it. Real uses include moving a machine to a new address without downtime (add the new address, switch over, then remove the old one), and one server answering on several addresses.</p>
+    <p>Two more things to know:</p>
+    <ul class="bul">
+      <li>If you add two addresses on the <strong>same</strong> street, the first becomes the <em>primary</em> and the second a <em>secondary</em>. By default, deleting the primary deletes the secondary too.</li>
+      <li>Two addresses are often a <strong>mistake</strong> rather than a choice. If <code>ip -br addr</code> shows an address you don't expect, it usually came from an earlier <code>ip addr add</code>. Step 12 shows what that can cause.</li>
+    </ul>
   </div>
 </section>
 
@@ -1187,6 +1214,14 @@ eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</
       <li><span>4</span><span><strong>From IP &gt; to IP.</strong> This only appears on IPv4 lines, because ARP frames carry no IP addresses in this spot.</span></li>
       <li><span>5</span><span>The ping (request), and on the next line its reply.</span></li>
     </ol>
+  </div>
+  <div class="aside col">
+    <strong>Only seeing the first line?</strong>
+    <p>That happens if you started tcpdump with <code>docker exec</code> but <em>without</em> <code>-it</code>. The frames still crossed the cable, but tcpdump isn't printing to a terminal, so it saves lines up and writes them out in a batch, sometimes only when it stops. Run it inside your h2 window as shown above, or add <code>-it</code> (<code>docker exec -it clab-lab00-h2 tcpdump -nn -e -i eth1</code>), or add <code>-l</code> ("print each line right away").</p>
+  </div>
+  <div class="aside swe col">
+    <strong>Software analogy</strong>
+    <p>It's the usual stdout buffering. When stdout isn't a terminal (<code>isatty()</code> is false), the C library switches from line buffering to block buffering. tcpdump's <code>-l</code> forces line buffering.</p>
   </div>
   <div class="aside col">
     <strong>Extra lines you'll also see (all normal)</strong>
