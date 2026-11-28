@@ -479,6 +479,40 @@ topology:
   <div class="col">
     <p><strong>The lab cable</strong> joins h1 and h2 directly. It's the network you'll set up, and later break. Right now it has no addresses at all.</p>
     <p><strong>The management network</strong> connects every node to your computer. containerlab sets it up automatically, and those are the <code>172.20.20.x</code> addresses in the table. Real networks keep a separate management network too, so engineers can still log in to a device while the main network is broken.</p>
+  </div>
+
+  <h3>Try it: reach h1 from your computer</h3>
+  <p class="col">Your computer is connected to the management network too, as <code>172.20.20.1</code> in the diagram. So you can already reach every node from your own terminal over that network.</p>
+  <div class="cmds">
+    <div class="title">Commands in this step (continued)</div>
+    <div class="cmd-item">
+      <div class="cmd-line"><span class="pr">$ </span>ping -c 3 172.20.20.3</div>
+      <dl class="parts">
+        <dt>ping</dt><dd>Sends a small "are you there?" message and waits for an "I'm here" reply. It's the basic test of whether one machine can reach another.</dd>
+        <dt>-c 3</dt><dd>"Count": send 3, then stop. Without it, ping keeps going until you press <kbd>Ctrl</kbd>+<kbd>C</kbd>.</dd>
+        <dt>172.20.20.3</dt><dd>h1's management address, from the last column of the deploy table. Use whatever <em>your</em> table shows for <code>clab-lab00-h1</code>.</dd>
+      </dl>
+      <p class="why"><b>Why:</b> to see for yourself that your computer and the lab are connected, and how.</p>
+    </div>
+  </div>
+  <div class="anno">
+    <div class="cmd">output on your computer</div>
+<pre>PING 172.20.20.3 (172.20.20.3) 56(84) bytes of data.
+64 bytes from <span class="m l3">172.20.20.3</span><span class="n">1</span>: <span class="dim">icmp_seq=1 ttl=64</span><span class="n">2</span> time=0.123 ms<span class="n">3</span>
+64 bytes from 172.20.20.3: <span class="dim">icmp_seq=2 ttl=64</span> time=0.049 ms
+64 bytes from 172.20.20.3: <span class="dim">icmp_seq=3 ttl=64</span> time=0.043 ms
+
+--- 172.20.20.3 ping statistics ---
+3 packets transmitted, <span class="m ok">3 received, 0% packet loss</span><span class="n">4</span>, time 2085ms</pre>
+    <ol class="callouts">
+      <li><span>1</span><span>One line per reply, showing who answered: h1.</span></li>
+      <li class="ignore"><span>2</span><span><span class="tag-ignore">ignore for now</span><code>icmp_seq</code> is the ping's number, and <code>ttl</code> comes up in Module 3.</span></li>
+      <li><span>3</span><span>How long the round trip took, in milliseconds. It's tiny because the container is inside your computer.</span></li>
+      <li><span>4</span><span><strong>The verdict.</strong> All 3 came back. <code>100% packet loss</code> would mean nothing came back.</span></li>
+    </ol>
+  </div>
+  <div class="col">
+    <p>That reply came over the <strong>management network</strong>, through h1's <code>eth0</code>. It says nothing about the lab cable, which has no addresses yet. Step 9 shows that your computer <em>can't</em> reach the lab cable at all, and why.</p>
     <div class="aside warn">
       <strong>Keep this in mind</strong>
       <p>Because every node sits on <em>both</em> networks, traffic can succeed over the wrong one and look like everything worked. Step 8 shows how to check which network was used, and step 12 shows it happening.</p>
@@ -872,8 +906,7 @@ eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</
     <div class="cmd-item">
       <div class="cmd-line"><span class="pr">h1 ~ </span>ping -c 3 192.168.0.2</div>
       <dl class="parts">
-        <dt>ping</dt><dd>Sends a small "are you there?" message and waits for an "I'm here" reply. It's the basic test of whether one machine can reach another.</dd>
-        <dt>-c 3</dt><dd>"Count": send 3, then stop. Without it, ping keeps going until you press <kbd>Ctrl</kbd>+<kbd>C</kbd>.</dd>
+        <dt>ping -c 3</dt><dd>The same command as in step 1: send 3 pings, then stop. This time it runs inside h1.</dd>
         <dt>192.168.0.2</dt><dd><strong>h2's</strong> address. Ping the <em>other</em> machine, not yourself (step 12A shows why).</dd>
       </dl>
     </div>
@@ -893,10 +926,10 @@ eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</
 --- 192.168.0.2 ping statistics ---
 3 packets transmitted, <span class="m ok">3 received, 0% packet loss</span><span class="n">4</span>, time 2063ms</pre>
     <ol class="callouts">
-      <li><span>1</span><span>One line per reply, showing who answered.</span></li>
-      <li class="ignore"><span>2</span><span><span class="tag-ignore">ignore for now</span><code>icmp_seq</code> is the ping's number, and <code>ttl</code> comes up in Module 3.</span></li>
-      <li><span>3</span><span>How long the round trip took. It's tiny because the "cable" is inside your computer.</span></li>
-      <li><span>4</span><span><strong>The verdict.</strong> All 3 came back. <code>100% packet loss</code> would mean nothing came back.</span></li>
+      <li><span>1</span><span>This time the reply came from h2, at its lab address.</span></li>
+      <li class="ignore"><span>2</span><span><span class="tag-ignore">ignore for now</span>Same as in step 1.</span></li>
+      <li><span>3</span><span>The round-trip time.</span></li>
+      <li><span>4</span><span><strong>The verdict.</strong> All 3 came back.</span></li>
     </ol>
   </div>
   <div class="anno">
@@ -905,6 +938,41 @@ eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</
     <ol class="callouts">
       <li><span>1</span><span><code>dev eth1</code>: it used the lab cable. Done, and properly proven.</span></li>
     </ol>
+  </div>
+
+  <h3>Try it: can your computer reach the lab cable?</h3>
+  <p class="col">In step 1, your computer pinged h1's <em>management</em> address. Now h1 also has a <em>lab</em> address, 192.168.0.1. Try pinging that from your own terminal.</p>
+  <div class="cmds">
+    <div class="title">Commands in this step (continued)</div>
+    <div class="cmd-item">
+      <div class="cmd-line"><span class="pr">$ </span>ping -c 2 -W 1 192.168.0.1</div>
+      <dl class="parts">
+        <dt>-W 1</dt><dd>"Wait": give up on each reply after 1 second, so a failing ping doesn't keep you waiting.</dd>
+        <dt>192.168.0.1</dt><dd>h1's lab address.</dd>
+      </dl>
+    </div>
+    <div class="cmd-item">
+      <div class="cmd-line"><span class="pr">$ </span>ip route get 192.168.0.1</div>
+      <p class="why"><b>Why:</b> your computer has a routing table too, and works exactly like h1's in step 8. This asks it which way it would send the ping.</p>
+    </div>
+  </div>
+  <div class="anno">
+    <div class="cmd">output on your computer</div>
+<pre><span class="pr">$ </span>ping -c 2 -W 1 192.168.0.1
+2 packets transmitted, <span class="m bad">0 received, 100% packet loss</span>
+
+<span class="pr">$ </span>ip route get 192.168.0.1
+192.168.0.1 <span class="m bad">via &lt;your home router&gt; dev wlo1</span><span class="n">1</span> src &lt;your computer's home address&gt;</pre>
+    <ol class="callouts">
+      <li><span>1</span><span>Your computer would send it out <code>wlo1</code>, its Wi-Fi interface (the name varies: <code>wlan0</code>, or <code>enp…</code> for a wired connection), to your home router. The angle-bracket parts are your own home addresses, left out here.</span></li>
+    </ol>
+  </div>
+  <div class="col">
+    <p><strong>Why it fails:</strong> the lab cable only connects h1 and h2. Your computer isn't plugged into it, so it has no route for 192.168.0.x. It uses its default route instead, out to your home router, which has never heard of your lab and drops the ping. This is the same thing that happens to h1 in step 12B.</p>
+    <div class="aside warn">
+      <strong>If you get a reply</strong>
+      <p>If your home network uses 192.168.0.x (step 6 showed how to check), a device in your house may answer this ping. That reply isn't from h1. It's exactly the confusion step 6 warned about. Use a different street for the lab, such as 10.10.0.0/24.</p>
+    </div>
   </div>
 </section>
 
@@ -1371,6 +1439,7 @@ IP 192.168.0.1 &gt; 192.168.0.2: ICMP echo request, ...     <span class="pr"># r
         <tr><td>What are my routes?</td><td><code>ip route</code></td><td>Street → <code>dev</code>. <code>proto kernel</code> = automatic.</td></tr>
         <tr><td>Which way would traffic to X go?</td><td><code>ip route get X</code></td><td><code>dev eth1</code> = lab cable · <code>via 172.20.20.1 dev eth0</code> = default · <code>local … dev lo</code> = me</td></tr>
         <tr><td>Can I reach X?</td><td><code>ping -c 3 X</code></td><td><code>3 received</code>, then confirm with <code>ip route get X</code></td></tr>
+        <tr><td>Reach a node from my own computer</td><td><code>ping -c 3 &lt;management address&gt;</code></td><td>Works over the management network only. Lab addresses aren't reachable from your computer.</td></tr>
         <tr><td>Whose MAC addresses have I learned?</td><td><code>ip neigh show dev eth1</code> · <code>ip neigh flush dev eth1</code></td><td>IP → <code>lladdr</code> MAC, state</td></tr>
         <tr><td>Is anyone else using my address?</td><td><code>arping -D -I eth1 -c 2 &lt;my address&gt;</code></td><td>Any reply = a duplicate</td></tr>
         <tr><td>What's actually on the cable?</td><td><code>tcpdump -nn -e -i eth1</code></td><td>MAC &gt; MAC, <code>ethertype</code>, then IP &gt; IP</td></tr>

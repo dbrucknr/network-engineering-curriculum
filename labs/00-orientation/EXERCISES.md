@@ -29,7 +29,9 @@ containerlab deploy
 **Look back at:** guide step 1. `--cleanup` is explained in exercise 8 below. For now,
 it means "start completely fresh."
 
-**Success looks like:** the table shows four nodes, all `running`.
+Then ping **h2** from your own computer, using its management address from the table.
+
+**Success looks like:** the table shows four nodes, all `running`, and the ping says `3 received`.
 
 **Check:** what is h2's management IP? *(Last column, row `clab-lab00-h2`.)*
 
