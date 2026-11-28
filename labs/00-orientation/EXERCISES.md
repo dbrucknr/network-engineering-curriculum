@@ -50,6 +50,10 @@ ssh admin@clab-lab00-srl
 ```
 
 - `ssh` opens a remote login. `admin` is the username, and `clab-lab00-srl` is the node.
+- Why SSH here, when the guide used `docker exec` for h1 and h2? These devices run an SSH
+  server and h1/h2 don't (guide step 2, "Why docker exec, and not SSH?"). SSH also lands you
+  straight in the device's own command language, which is what this exercise needs.
+  (`docker exec -it clab-lab00-srl sr_cli` gets you to the same place without SSH.)
 - The password is `NokiaSrl1!`. Nothing appears while you type it, which is normal.
 - If it says "connection refused," the device is still booting. Wait a minute and try again.
 

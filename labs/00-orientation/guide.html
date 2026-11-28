@@ -550,6 +550,14 @@ topology:
     <strong>Tip</strong>
     <p>Open one terminal window for h1 and another for h2, and keep both open. Step 11 needs two windows at the same time anyway.</p>
   </div>
+  <div class="aside col">
+    <strong>Why docker exec, and not SSH?</strong>
+    <p><strong>SSH</strong> ("Secure Shell") is the standard way to log in to another machine <em>over a network</em>. It needs an <strong>SSH server</strong> running on the machine you log in to, waiting for logins. h1 and h2 don't run one, so SSH to them is refused:</p>
+    <div class="cmd-line"><span class="pr">$ </span>ssh root@clab-lab00-h1
+ssh: connect to host clab-lab00-h1 port 22: Connection refused</div>
+    <p><code>docker exec</code> doesn't use the network at all. It asks Docker to start a program inside the container directly. That's why it needs no password, works on any container, and still works when the container's network settings are broken, which will happen in step 12.</p>
+    <p>The two network devices in this lab (srl and ceos) <em>do</em> run an SSH server, because SSH is how engineers manage real network devices. Exercise 2 logs in to them that way. On real equipment there's no Docker, so SSH is how you'll reach almost everything: servers and network devices alike.</p>
+  </div>
 </section>
 
 <!-- ============ PART 2 ============ -->
