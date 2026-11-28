@@ -9,7 +9,7 @@ outline: [2, 3]
 
 A step-by-step walkthrough of Lab 00. The lab contains two small pretend computers named **h1** and **h2** (short for "host 1" and "host 2"; step 1 explains where the names come from). You'll start the lab, look inside, connect h1 to h2, watch them talk, then break the setup on purpose five different ways.
 
-You need a terminal and this repo. Time: about an hour if you run everything, 25 minutes to just read.
+You need a Linux terminal with Docker and containerlab installed, plus a copy of this course. If you don't have those yet, start with [Set up your computer](../../SETUP.md). Time: about an hour if you run everything, 25 minutes to just read.
 
 ## Before you start
 

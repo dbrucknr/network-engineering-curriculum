@@ -10,6 +10,9 @@ hero:
       text: Start with Lab 00
       link: /labs/00-orientation/guide
     - theme: alt
+      text: Set up your computer
+      link: /SETUP
+    - theme: alt
       text: See the curriculum
       link: /CURRICULUM
 

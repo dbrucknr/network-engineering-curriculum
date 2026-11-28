@@ -25,11 +25,18 @@ export default defineConfig({
 
   themeConfig: {
     nav: [
+      { text: "Setup", link: "/SETUP" },
       { text: "Curriculum", link: "/CURRICULUM" },
       { text: "Lab 00", link: "/labs/00-orientation/guide" },
     ],
     sidebar: [
-      { text: "Start here", items: [{ text: "Curriculum", link: "/CURRICULUM" }] },
+      {
+        text: "Start here",
+        items: [
+          { text: "Set up your computer", link: "/SETUP" },
+          { text: "Curriculum", link: "/CURRICULUM" },
+        ],
+      },
       {
         text: "Lab 00: Orientation",
         items: [

@@ -4,6 +4,9 @@
 **Goal:** get comfortable with the containerlab lifecycle, getting into nodes, and
 capturing packets, before any of it has to teach you networking.
 
+**Before you start:** Docker, containerlab and the lab images must be installed. See
+[Set up your computer](../../SETUP.md).
+
 ## Topology
 
 ```
