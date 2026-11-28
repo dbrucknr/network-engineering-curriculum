@@ -606,6 +606,19 @@ ssh: connect to host clab-lab00-h1 port 22: Connection refused</div>
       <li class="ignore"><span>6</span><span><span class="tag-ignore">ignore for now</span>What the interface can do. <code>LOWER_UP</code> means the cable is connected.</span></li>
     </ol>
   </div>
+
+  <h3>Three words for the same thing</h3>
+  <p class="col">Linux uses three different words for an interface, depending on where you meet it. They all mean the same connection point.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Word</th><th>Where you'll see it</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><strong>interface</strong></td><td>General networking talk, and this guide</td><td>"h1's eth1 interface"</td></tr>
+        <tr><td><strong>link</strong></td><td>The <code>ip</code> command's name for interfaces when you list them</td><td><code>ip -br link</code> (this step)</td></tr>
+        <tr><td><strong>dev</strong>, short for "device"</td><td>Inside <code>ip</code> commands and their output, to say <em>which</em> interface. Linux calls each network interface a network device, the same way a disk or keyboard is a device.</td><td><code>ip addr add … dev eth1</code> (step 7), <code>… dev eth1</code> in routes (step 8)</td></tr>
+      </tbody>
+    </table>
+  </div>
 </section>
 
 <!-- 4 -->
@@ -813,7 +826,7 @@ ssh: connect to host clab-lab00-h1 port 22: Connection refused</div>
       <dl class="parts">
         <dt>ip addr add</dt><dd>"Add an IP address."</dd>
         <dt>192.168.0.1/24</dt><dd>The address (house <code>.1</code>) and its prefix length (the street is <code>192.168.0</code>). Leave out the <code>/24</code> and Linux assumes <code>/32</code>, a street of one house, which is a classic mistake (step 12E).</dd>
-        <dt>dev eth1</dt><dd>"On the device (interface) eth1": the one connected to the lab cable. Put it on the wrong interface and you get step 12D.</dd>
+        <dt>dev eth1</dt><dd>"On the interface eth1," the one connected to the lab cable. <code>dev</code> ("device") is Linux's word for an interface (step 3). It's a label: it tells <code>ip</code> that the next word is an interface name. It's required, because every address has to belong to some interface. Put the address on the wrong interface and you get step 12D.</dd>
       </dl>
     </div>
   </div>
@@ -825,6 +838,18 @@ eth0@if41        UP             172.20.20.3/24 <span class="dim">3fff:172:20:20:
 eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</span><span class="n">1</span></pre>
     <ol class="callouts">
       <li class="ignore"><span>1</span><span><span class="tag-ignore">ignore for now</span>The long addresses with colons are <em>IPv6</em>, a newer address format. Linux creates a <code>fe80::</code> one on every interface by itself. The thing to notice is that <code>eth1</code> has no 192.168 address yet.</span></li>
+    </ol>
+  </div>
+  <div class="anno">
+    <div class="cmd">what you'll see if you leave out <b>dev</b> (nothing is changed)</div>
+<pre><span class="pr">h1 ~ </span>ip addr add 192.168.0.1/24 eth1
+<span class="m bad">Error: either "local" is duplicate, or "eth1" is garbage.</span><span class="n">1</span>
+
+<span class="pr">h1 ~ </span>ip addr add 192.168.0.1/24
+<span class="m bad">Not enough information: "dev" argument is required.</span><span class="n">2</span></pre>
+    <ol class="callouts">
+      <li><span>1</span><span>Without <code>dev</code>, <code>ip</code> doesn't know what the word <code>eth1</code> is supposed to be, so it calls it "garbage." This confusing message almost always means a missing <code>dev</code>.</span></li>
+      <li><span>2</span><span>Leave out the interface entirely and <code>ip</code> says so directly.</span></li>
     </ol>
   </div>
   <div class="anno">
