@@ -20,6 +20,12 @@ on the page, it can't be referred to.
   ARP, the ping sequence, and five broken configs. Later labs can build on earlier guides.
 - **Never refer back to something the reader didn't do on the page** (for example, "earlier,
   your ping to X…"). Guides are read cold.
+- **Define every name and term at first use**, including lab names (h1, h2, srl…), tools
+  (Docker, containerlab) and words like "container" or "node". Show where names come from
+  (e.g. walk through `topology.clab.yml` before deploying).
+- **No meta sentences.** Don't describe how the material was written ("every command is
+  explained", "less hand-holding", "nothing is used before it's explained"). Write only
+  what helps the student do or understand the lab.
 - **Explain an analogy before using it** (for example, introduce "street / house number" as
   a postal-address comparison before saying "the street").
 - **Every command gets a breakdown:** each word or flag, what it means, and why you'd run it
