@@ -97,7 +97,7 @@ h1's `ip route` after the restart:
 (paste)
 ```
 
-Same as the "before" output in guide step 7?
+The line missing compared with guide step 8:
 
 What confused me:
 

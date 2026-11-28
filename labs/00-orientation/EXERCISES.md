@@ -26,10 +26,15 @@ containerlab destroy --cleanup
 containerlab deploy
 ```
 
-**Look back at:** guide step 1. `--cleanup` is explained in exercise 8 below. For now,
-it means "start completely fresh."
+- `destroy` stops and removes the lab's containers, and `deploy` builds them again.
+- `--cleanup` also deletes containerlab's working folder (exercise 8 explains it). For now,
+  it means "start completely fresh."
+- Destroying the lab ends any shells you had open inside h1 or h2. Those windows drop back
+  to your computer's `$` prompt. After `deploy`, open them again (guide step 2).
 
 Then ping **h2** from your own computer, using its management address from the table.
+
+**Look back at:** guide step 1.
 
 **Success looks like:** the table shows four nodes, all `running`, and the ping says `3 received`.
 
@@ -142,7 +147,10 @@ Before you run it, fill in the **prediction** in `notes.md`: what will the first
 source MAC and destination MAC be? *(Hint: which machine asks the ARP question, and where
 does an ARP question go?)*
 
-**Success looks like:** four lines. ARP question, ARP answer, echo request, echo reply.
+**Success looks like:** the four lines from guide step 11: ARP question, ARP answer, echo
+request, echo reply. Ignore tcpdump's two start-up lines, the second ARP pair that appears a
+few seconds later, and the summary when you press Ctrl+C. Guide step 11's "Extra lines" box
+explains all three.
 
 **Check:** compare your prediction with the first line of the capture.
 
@@ -184,11 +192,25 @@ output proved it.
 **Check:** for each setup, write the case letter (12A–12E) and paste the one line of output
 that gave it away.
 
+**Before moving on, put the lab back in a working state.** Setup 3 left an address on h1's
+`eth0`, and the reset only clears `eth1`, so remove it first:
+
+```
+h1 ~ ip addr del 10.10.0.11/24 dev eth0
+```
+
+Then reset both hosts' `eth1` and redo Exercise 4's setup (h1 `10.10.0.11/24`, h2
+`10.10.0.12/24`, both on `eth1`). Exercise 7 starts from there.
+
 ---
 
 ## Exercise 7: Unplug the cable (new)
 
 The guide didn't cover this, so here's the whole thing.
+
+**Starting state:** Exercise 4's setup, with h1 at `10.10.0.11/24` and h2 at `10.10.0.12/24`,
+both on `eth1`, and nothing on `eth0` but the management address. Check it with
+`ip -br addr` on both hosts before you start.
 
 **Task:** turn off h1's end of the cable and see what both ends report.
 
@@ -217,10 +239,10 @@ What to look at:
   at the far end.
 
 Then:
-1. Ping h1 from h2. It should fail with `100% packet loss`.
-2. Switch it back on: `ip link set eth1 up` on h1.
+1. Ping h1 from h2: `h2 ~ ping -c 2 -W 1 10.10.0.11`. It should fail with `100% packet loss`.
+2. Switch it back on: `h1 ~ ip link set eth1 up`.
 3. Check h2's `ip -br link show eth1` again. `NO-CARRIER` should be gone and it should say `UP`.
-4. Ping again. It should work.
+4. Ping again: `h2 ~ ping -c 2 10.10.0.11`. It should say `2 received`.
 
 **Check:** paste h2's `ip -br link show eth1` from while h1's end was down. Which word in
 the angle brackets tells you the problem is at the *other* end? *(Inside `< >`.)*
@@ -249,8 +271,9 @@ them**: `save startup` on SR Linux, `write memory` on cEOS. containerlab keeps s
 in the `clab-lab00/` folder next to the topology file. `containerlab destroy --cleanup`
 deletes that folder too, which is why `--cleanup` means "start completely fresh."
 
-**Check:** after the restart, what does h1's `ip route` show? Compare it with the "before"
-output in guide step 7. Are they the same?
+**Check:** after the restart, run `ip route` on h1. Compare it with the routing table in
+guide step 8. Which line is missing? *(The one ending in `dev eth1`. It came with the
+address, so when the address went, it went too.)*
 
 ---
 

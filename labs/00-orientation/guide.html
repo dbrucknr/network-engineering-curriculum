@@ -604,7 +604,7 @@ ssh: connect to host clab-lab00-h1 port 22: Connection refused</div>
       <li><span>1</span><span><code>lo</code>, the <strong>loopback</strong>. It's a virtual interface that connects the machine to itself. Anything a machine sends to its own address goes here and never leaves. Every machine has one.</span></li>
       <li><span>2</span><span><code>eth0</code> is connected to the management network. Interfaces are usually named by type and number, and "eth" means Ethernet, the most common kind of network connection.</span></li>
       <li><span>3</span><span><code>eth1</code> is connected to the lab cable. Ignore the <code>@if45</code> for now. Step 4 explains it.</span></li>
-      <li><span>4</span><span><code>UP</code> means the interface is switched on and something is connected to it. <code>DOWN</code> means nothing passes through it.</span></li>
+      <li><span>4</span><span><code>UP</code> means the interface is switched on and something is connected to it. <code>DOWN</code> means nothing passes through it. <code>lo</code> always shows <code>UNKNOWN</code>, because it has no cable to check. That's normal.</span></li>
       <li><span>5</span><span>The interface's <strong>MAC address</strong>, explained in step 5.</span></li>
       <li class="ignore"><span>6</span><span><span class="tag-ignore">ignore for now</span>What the interface can do. <code>LOWER_UP</code> means the cable is connected.</span></li>
     </ol>
@@ -744,7 +744,7 @@ ssh: connect to host clab-lab00-h1 port 22: Connection refused</div>
     <div class="addr-part prefix"><span class="big">/24</span><span class="small">the <strong>prefix length</strong>:<br>how many bits are street</span></div>
   </div>
   <div class="col">
-    <p><code>/24</code> means "the first 24 bits are the street." 24 bits is exactly the first three numbers, so the street is <code>192.168.0</code> and the house number is the last number. <code>/24</code> is the most common size, and the only one this lab uses.</p>
+    <p><code>/24</code> means "the first 24 bits are the street." 24 bits is exactly the first three numbers, so the street is <code>192.168.0</code> and the house number is the last number. <code>/24</code> is the most common size, and the one you'll use to set up this lab correctly. (Step 12E shows what goes wrong with a different size.)</p>
   </div>
 
   <h3>One street, 256 houses</h3>
@@ -806,7 +806,7 @@ ssh: connect to host clab-lab00-h1 port 22: Connection refused</div>
     <p><strong>Why this lab uses 192.168.0.0/24:</strong> it's private, short enough to read easily, and clearly different from the management network (172.20.20.x), so you can tell the two networks apart at a glance.</p>
     <div class="aside warn">
       <strong>Check your own computer once</strong>
-      <p>In a terminal on your computer, run <code>ip -br addr</code> and find your Wi-Fi or Ethernet interface (often called <code>wlo1</code>, <code>wlan0</code> or <code>enp…</code>). Its address is your <strong>home network</strong>, usually 192.168.0.x, 192.168.1.x or 10.x.x.x. Don't use your home street in a lab. When a lab is set up wrong, its traffic can escape to your computer (step 12 shows how), and if the lab uses your home street, a real device in your house might answer. If your home uses 192.168.0.x, pick another street for this lab, such as <code>10.10.0.0/24</code>.</p>
+      <p>In a terminal on your computer, run <code>ip -br addr</code> and find your Wi-Fi or Ethernet interface (often called <code>wlo1</code>, <code>wlan0</code> or <code>enp…</code>). Its address is your <strong>home network</strong>, usually 192.168.0.x, 192.168.1.x or 10.x.x.x. Don't use your home street in a lab. When a lab is set up wrong, its traffic can escape through your computer onto your home network (steps 9 and 12B show how), and if the lab uses your home street, a real device in your house might answer. <strong>If your home uses 192.168.0.x</strong>, replace <code>192.168.0</code> with <code>10.20.0</code> in every command from step 7 on (so h1 is <code>10.20.0.1/24</code> and h2 is <code>10.20.0.2/24</code>). Everything else works the same. The two interactive tools still show 192.168.0.x, so read them with your street in mind.</p>
     </div>
   </div>
 </section>
@@ -894,7 +894,7 @@ eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</
 172.20.20.0/24 dev eth0 proto kernel scope link src 172.20.20.3<span class="n">2</span>
 <span class="m l3">192.168.0.0/24</span><span class="n">3</span> <span class="m ac">dev eth1</span><span class="n">4</span> <span class="m ac">proto kernel</span><span class="n">5</span> <span class="dim">scope link</span><span class="n">6</span> src 192.168.0.1<span class="n">7</span></pre>
     <ol class="callouts">
-      <li><span>1</span><span><strong>The fallback route.</strong> "Anything no other line matches goes to 172.20.20.1 (your computer), out eth0."</span></li>
+      <li><span>1</span><span><strong>The fallback route.</strong> "Anything no other line matches goes out eth0 to 172.20.20.1 (your computer)." <code>via</code> means "hand it to this machine, which passes it on." So h1 doesn't need to know where those addresses are. It just gives them to your computer.</span></li>
       <li><span>2</span><span>The management street. It was there from the start.</span></li>
       <li><span>3</span><span><strong>New, and you didn't type it.</strong> The lab street: everything from 192.168.0.0 to 192.168.0.255.</span></li>
       <li><span>4</span><span>The interface for that street: eth1, the lab cable.</span></li>
@@ -1060,7 +1060,7 @@ eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</
   </div>
 
   <div class="anno">
-    <div class="cmd">on h1, after the ping: <b>ip neigh show dev eth1</b></div>
+    <div class="cmd">on h1, after the ping: <b>ip neigh show dev eth1</b> (if more than a few seconds have passed, you'll see <code>STALE</code> instead of <code>REACHABLE</code>; both are fine, see note 3)</div>
 <pre><span class="m l3">192.168.0.2</span><span class="n">1</span> lladdr <span class="m l2">aa:c1:ab:62:bf:99</span><span class="n">2</span> <span class="m ac">REACHABLE</span><span class="n">3</span></pre>
     <ol class="callouts">
       <li><span>1</span><span>The neighbor's IP address.</span></li>
@@ -1160,6 +1160,16 @@ eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</
       <li><span>5</span><span>The ping (request), and on the next line its reply.</span></li>
     </ol>
   </div>
+  <div class="aside col">
+    <strong>Extra lines you'll also see (all normal)</strong>
+    <div class="cmd-line">tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on eth1, link-type EN10MB (Ethernet), snapshot length 262144 bytes</div>
+    <p>tcpdump prints these two lines when it starts. Ignore them.</p>
+    <div class="cmd-line">… Request who-has 192.168.0.1 tell 192.168.0.2
+… Reply 192.168.0.1 is-at aa:c1:ab:6a:fb:98</div>
+    <p>About 5 seconds after the ping, a second ARP pair usually appears. This is h2 double-checking the MAC it learned for h1, which is the <code>STALE</code> re-check from step 10. This time the question goes straight to h1's MAC rather than to everyone, because h2 already has a good guess.</p>
+    <p>When you press <kbd>Ctrl</kbd>+<kbd>C</kbd>, tcpdump prints a summary such as <code>6 packets captured</code>. Ignore it too.</p>
+  </div>
 
   <h3>What one ping frame looks like</h3>
   <p class="col">Each layer wraps the one inside it, like envelopes inside envelopes. This is called <strong>encapsulation</strong>. Line 3 of the capture is one frame shaped like this:</p>
@@ -1197,6 +1207,7 @@ eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</
         <dt>ip addr flush dev eth1</dt><dd>"Remove every IP address from eth1." The route that came with the address disappears too.</dd>
       </dl>
       <p class="why">Run it on h2 as well. Then each case below tells you what to add.</p>
+      <p class="why"><b>Only ever flush <code>eth1</code>.</b> <code>ip addr flush dev eth0</code> would remove the management address and the default route, and cut the node off from your computer. If that happens, restart the lab (<code>containerlab destroy</code>, then <code>containerlab deploy</code>).</p>
     </div>
   </div>
 
@@ -1253,9 +1264,9 @@ eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</
             <text x="320" y="100" text-anchor="middle" class="lbl-sm">cable: unused</text>
             <line x1="130" y1="152" x2="130" y2="185" class="mg"/><line x1="510" y1="152" x2="510" y2="185" class="mg"/>
             <rect x="30" y="185" width="580" height="34" rx="6" class="mgbar"/>
-            <text x="320" y="206" text-anchor="middle" class="lbl-sm">management network → your computer (172.20.20.1)</text>
+            <text x="320" y="206" text-anchor="middle" class="lbl-sm">management network → your computer (172.20.20.1) → your home network</text>
             <polyline points="138,152 138,180 300,180" class="s-bad" marker-end="url(#aB)"/>
-            <text x="310" y="176" class="lbl-sm t-bad">ping goes here, to "default"… and is lost</text>
+            <text x="310" y="176" class="lbl-sm t-bad">ping goes to "default" and escapes. It never reaches h2.</text>
           </svg>
         </div>
       </figure>
@@ -1266,7 +1277,7 @@ eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</
         <span>You see</span><div><pre>2 packets transmitted, <span class="m bad">0 received, 100% packet loss</span></pre></div>
         <span>Find it</span><div><pre><span class="pr">h1 ~ </span>ip route get 192.168.5.2
 192.168.5.2 <span class="m bad">via 172.20.20.1 dev eth0</span> src 172.20.20.3</pre><p><code>via 172.20.20.1 dev eth0</code> means h1 used its <strong>default</strong> route: the ping went to your computer, not down the lab cable.</p></div>
-        <span>Why</span><div><p>h1's street is 192.168.<strong>0</strong>. 192.168.<strong>5</strong>.2 is on a different street, so h1 doesn't treat it as a neighbor and sends the ping to the fallback route instead. h2 never sees it.</p></div>
+        <span>Why</span><div><p>h1's street is 192.168.<strong>0</strong>. 192.168.<strong>5</strong>.2 is on a different street, so h1 doesn't treat it as a neighbor and sends the ping to the fallback route instead: out eth0 to your computer. Your computer passes it on out its own default route, to your home router (the same path as your computer's ping in step 9). Nothing answers, and h2 never sees it.</p></div>
         <span>Fix</span><div><pre><span class="pr">h2 ~ </span>ip addr del 192.168.5.2/24 dev eth1
 <span class="pr">h2 ~ </span>ip addr add 192.168.0.2/24 dev eth1</pre><p><code>ip addr del</code> is the opposite of <code>add</code>: you give the same address and interface.</p></div>
       </div>
@@ -1303,7 +1314,7 @@ eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</
         <span>You see</span><div><pre>2 packets transmitted, <span class="m ok">2 received, 0% packet loss</span></pre><p>It "works", but only because h2 is pinging itself (case 12A).</p></div>
         <span>Find it</span><div><pre><span class="pr">h1 ~ </span>arping -D -I eth1 -c 2 192.168.0.1
 ARPING 192.168.0.1 from 0.0.0.0 eth1
-<span class="m bad">Unicast reply from 192.168.0.1 [AA:C1:AB:2B:90:64]</span>
+<span class="m bad">Unicast reply from 192.168.0.1 [AA:C1:AB:62:BF:99]</span>
 Received 1 response(s)</pre>
           <dl class="parts">
             <dt>arping</dt><dd>Sends ARP questions ("who has this address?") by hand.</dd>
@@ -1358,7 +1369,7 @@ Received 1 response(s)</pre>
 eth0@if41  UP  172.20.20.3/24 <span class="m bad">192.168.0.1/24</span> ...</pre><p>The route says <code>dev eth0</code>, and the address is sitting on eth0 next to the management address.</p></div>
         <span>Why</span><div><p>Linux made the route "192.168.0.x is out <em>eth0</em>" (step 8), because that's where you put the address. h2's eth0 is on the same management network, and Linux answers ARP questions for any of its own addresses on <em>any</em> interface, so h2 answered from eth0. The lab cable carried only h2's reply. In a real network, this is how traffic ends up on a network it was never meant to touch.</p></div>
         <span>Fix</span><div><pre><span class="pr">h1 ~ </span>ip addr del 192.168.0.1/24 dev eth0
-<span class="pr">h1 ~ </span>ip addr add 192.168.0.1/24 dev eth1</pre><p>Then check that <code>ip route get 192.168.0.2</code> says <code>dev eth1</code>.</p></div>
+<span class="pr">h1 ~ </span>ip addr add 192.168.0.1/24 dev eth1</pre><p>Then check that <code>ip route get 192.168.0.2</code> says <code>dev eth1</code>.</p><p><strong>Do this fix before moving on.</strong> The reset command only clears <code>eth1</code>, so it won't remove an address left on <code>eth0</code>.</p></div>
       </div>
     </div>
   </article>
@@ -1370,7 +1381,7 @@ eth0@if41  UP  172.20.20.3/24 <span class="m bad">192.168.0.1/24</span> ...</pre
       <span class="verdict-chip fails">ping fails, but only on the way back</span>
       <figure>
         <div class="fig-box">
-          <svg viewBox="0 0 640 230" role="img" aria-label="The ping reaches h2 over the lab cable, but h2's reply leaves through eth0 to the management network and is lost.">
+          <svg viewBox="0 0 640 230" role="img" aria-label="The ping reaches h2 over the lab cable, but h2's reply leaves through eth0 to the management network and never gets back to h1.">
             <defs>
               <marker id="aB3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="t-bad"/></marker>
               <marker id="aV4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="t-l4"/></marker>
@@ -1387,7 +1398,7 @@ eth0@if41  UP  172.20.20.3/24 <span class="m bad">192.168.0.1/24</span> ...</pre
             <line x1="130" y1="152" x2="130" y2="185" class="mg"/><line x1="510" y1="152" x2="510" y2="185" class="mg"/>
             <rect x="30" y="185" width="580" height="34" rx="6" class="mgbar"/>
             <polyline points="502,152 502,180 340,180" class="s-bad" marker-end="url(#aB3)"/>
-            <text x="330" y="176" text-anchor="end" class="lbl-sm t-bad">reply goes to "default"… and is lost</text>
+            <text x="330" y="176" text-anchor="end" class="lbl-sm t-bad">reply goes to "default" and never reaches h1</text>
           </svg>
         </div>
       </figure>
@@ -1398,14 +1409,14 @@ eth0@if41  UP  172.20.20.3/24 <span class="m bad">192.168.0.1/24</span> ...</pre
         <span>You see</span><div><pre>2 packets transmitted, <span class="m bad">0 received, 100% packet loss</span>
 
 <span class="pr">h1 ~ </span>ip neigh show dev eth1
-192.168.0.2 lladdr aa:c1:ab:2b:90:64 <span class="m ok">REACHABLE</span></pre><p>Confusing: the ping fails, yet h1 <em>did</em> learn h2's MAC through ARP. So the cable works.</p></div>
-        <span>Find it</span><div><pre><span class="pr">h2 ~ </span>tcpdump -nn -i eth1 icmp
+192.168.0.2 lladdr aa:c1:ab:62:bf:99 <span class="m ok">REACHABLE</span></pre><p>Confusing: the ping fails, yet h1 <em>did</em> learn h2's MAC through ARP. So the cable works.</p></div>
+        <span>Find it</span><div><p>First, in your h2 window, start a capture and leave it running. Then re-run the ping in your h1 window. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> in the h2 window afterward.</p><pre><span class="pr">h2 ~ </span>tcpdump -nn -i eth1 icmp
 IP 192.168.0.1 &gt; 192.168.0.2: ICMP echo request, ...
 IP 192.168.0.1 &gt; 192.168.0.2: ICMP echo request, ...     <span class="pr"># requests arrive, no replies leave</span>
 
 <span class="pr">h2 ~ </span>ip route get 192.168.0.1
 192.168.0.1 <span class="m bad">via 172.20.20.1 dev eth0</span></pre><p>(<code>icmp</code> at the end of tcpdump means "only show ping traffic.") The ping arrives at h2, but h2 sends its reply out the default route.</p></div>
-        <span>Why</span><div><p><code>/32</code> means all 32 bits are street: a street with exactly one house, h2's. So h2 believes it has no neighbors at all, and h1's address looks "far away." The ping gets in, but the reply goes out the wrong way. Always check <strong>both</strong> machines' routes, because problems can be one-way.</p></div>
+        <span>Why</span><div><p><code>/32</code> means all 32 bits are street: a street with exactly one house, h2's. So h2 believes it has no neighbors at all, and h1's address looks "far away." The ping gets in, but the reply goes out the default route to your computer, which passes it on to your home network, so it never gets back to h1. Always check <strong>both</strong> machines' routes, because problems can be one-way.</p></div>
         <span>Fix</span><div><pre><span class="pr">h2 ~ </span>ip addr del 192.168.0.2/32 dev eth1
 <span class="pr">h2 ~ </span>ip addr add 192.168.0.2/24 dev eth1</pre></div>
       </div>
@@ -1414,7 +1425,7 @@ IP 192.168.0.1 &gt; 192.168.0.2: ICMP echo request, ...     <span class="pr"># r
 
   <div class="aside col">
     <strong>Bonus: the reserved house numbers</strong>
-    <p>Linux lets you run <code>ip addr add 192.168.0.255/24 dev eth1</code> without complaint. But <code>.255</code> means "everyone on the street" (step 6). Ping h1 from h2 and ping refuses with <code>Do you want to ping broadcast? Then -b.</code> Only give machines house numbers <code>.1</code> to <code>.254</code>.</p>
+    <p>On h2, Linux lets you run <code>ip addr add 192.168.0.255/24 dev eth1</code> without complaint. But <code>.255</code> means "everyone on the street" (step 6). From h1, <code>ping 192.168.0.255</code> refuses with <code>Do you want to ping broadcast? Then -b.</code> Only give machines house numbers <code>.1</code> to <code>.254</code>.</p>
   </div>
 
   <div class="tbl">
@@ -1433,7 +1444,7 @@ IP 192.168.0.1 &gt; 192.168.0.2: ICMP echo request, ...     <span class="pr"># r
 <!-- 13 -->
 <section id="s13">
   <div class="sec-head"><span class="sec-num">13</span><h2>Try your own setup</h2></div>
-  <p class="col">Type in any addresses and this works out what Linux would do, step by step, using the same rules you just saw. Use it to predict, then try it for real in the lab. The buttons load each case from step 12.</p>
+  <p class="col">Type in any addresses and this works out what Linux would do, step by step, using the same rules you just saw. Use it to predict, then try it for real in the lab. The buttons load cases 12B–12E, plus the bonus <code>.255</code> case. (12A isn't included, because the tool always pings h2's address.)</p>
 
   <div class="tool" id="sim">
     <span class="title">Will h1's ping reach h2?</span>
@@ -1656,7 +1667,7 @@ IP 192.168.0.1 &gt; 192.168.0.2: ICMP echo request, ...     <span class="pr"># r
       out.push(step("bad", 2, `To h1, <b>${v2}</b> is the street's own name, not a machine. No machine answers it.`));
       verdict = "Ping fails: 100% packet loss."; cls = "bad";
     } else if (r1.kind === "default" || r1.kind === "mgmt") {
-      out.push(step("bad", 2, `That route leads out <code>eth0</code>${r1.kind === "default" ? " to your computer (172.20.20.1)" : " onto the management network"}, not down the lab cable. h1 doesn't treat ${v2} as a neighbor on its street, so h2 never sees the ping (case 12B).`));
+      out.push(step("bad", 2, `That route leads out <code>eth0</code>${r1.kind === "default" ? " to your computer (172.20.20.1)" : " onto the management network"}, not down the lab cable. h1 doesn't treat ${v2} as a neighbor on its street, so the ping heads for your computer (and from there your home network) and h2 never sees it (case 12B).`));
       verdict = "Ping fails: 100% packet loss. Check that both machines are on the same street."; cls = "bad";
     } else {
       const viaMgmt = r1.dev === "eth0";
@@ -1670,7 +1681,7 @@ IP 192.168.0.1 &gt; 192.168.0.2: ICMP echo request, ...     <span class="pr"># r
         if (viaMgmt) { verdict = "Ping reports success, but the ping itself crossed the management network. Only the reply used the lab cable. Move h1's address to eth1."; cls = "warn"; }
         else { verdict = "Ping works over the lab cable. ✓"; cls = "ok"; }
       } else {
-        out.push(step("bad", 4, `That leads out h2's <code>eth0</code>${r2.kind === "default" ? " to the default route" : ""}, not back down the cable. h2 doesn't consider ${v1} a neighbor${h2len === 32 ? " (with /32, its street has only one house: itself)" : ""}, so the reply is lost (case 12E).`));
+        out.push(step("bad", 4, `That leads out h2's <code>eth0</code>${r2.kind === "default" ? " to the default route" : ""}, not back down the cable. h2 doesn't consider ${v1} a neighbor${h2len === 32 ? " (with /32, its street has only one house: itself)" : ""}, so the reply heads for your computer instead and never gets back to h1 (case 12E).`));
         verdict = "Ping fails: 100% packet loss. The ping arrives, but the reply goes the wrong way."; cls = "bad";
       }
     }
