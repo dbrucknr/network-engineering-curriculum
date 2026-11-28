@@ -242,3 +242,20 @@
 .vp-doc .checks li::before { content: "☐ "; color: var(--g-accent); }
 .vp-doc footer { border-top: 1px solid var(--g-line); padding-top: 1.2rem; margin-top: 2rem; color: var(--g-muted); font-size: 0.93rem; display: flex; flex-direction: column; gap: 0.6rem; }
 .vp-doc footer p { margin: 0; }
+
+/* ---------- layout ----------
+   VitePress caps the page at 1440px and the text column at 688px, which leaves wide
+   screens mostly empty and squeezes command output into scroll boxes. Let the column
+   grow, but keep plain paragraphs and lists at a comfortable reading width. */
+:root {
+  --vp-sidebar-width: 300px;      /* default 272px; the site title didn't fit */
+  --vp-layout-max-width: 1800px;  /* default 1440px */
+}
+.VPDoc.has-aside .content-container {
+  max-width: 1040px !important;   /* default 688px */
+}
+.vp-doc > div > p,
+.vp-doc > div > ul,
+.vp-doc > div > ol {
+  max-width: 76ch;
+}
