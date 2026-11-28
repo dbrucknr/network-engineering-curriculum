@@ -96,19 +96,20 @@ labs/NN-short-name/
 - Pushing to `main` deploys via `.github/workflows/deploy-site.yml`. The claude.ai artifact
   copy of the Lab 00 guide is retired; don't update it.
 
-## Git branches: shared curriculum vs. personal journal
+## Git
 
-- **`main`** holds reusable material only: curriculum, labs, exercises, *blank* notes templates.
-  It must stay clean enough for someone else to clone and start from scratch.
-- **`journal`** = `main` + the learner's filled-in `notes.md` files and ticked progress boxes.
-  This is where the learner works day to day.
-- **Workflow for Claude:** build or fix labs on `main`, commit, push, then
-  `git checkout journal && git merge main` and push `journal`. Return to `journal` at the end,
-  since that's the learner's working branch. Never merge `journal` into `main`.
-- Before switching branches, check `git status`. If the learner has uncommitted notes, ask
-  before stashing or committing them.
-- If a template change on `main` conflicts with filled-in notes on `journal`, keep the
-  learner's content and add any new headings around it.
+- There is one branch, `main`. The repo is public, and `main` holds reusable material only:
+  curriculum, labs, exercises, *blank* notes templates, and the site. It must stay clean enough
+  for someone else to clone and start from scratch. Pushing to `main` redeploys the site.
+- A `journal` branch for the learner's notes existed briefly and was deleted on 2026-11-28
+  before any notes were written. **Never commit filled-in `notes.md` files to `main`.** When
+  the learner starts writing notes they want to keep, ask where to keep them (for example, a
+  separate private repo).
+- Before changing files, check `git status`. If the learner has uncommitted edits to a
+  `notes.md`, don't overwrite or commit them; ask first.
+- Make changes directly on `main` (or a short-lived worktree of it), commit, and push.
+
+## More lab conventions
 
 - Two-digit module prefix matching CURRICULUM.md (labs/01-ethernet-arp, labs/02-subnets, ...).
 - Prefer the lightest image that teaches the concept: Linux/netshoot hosts and FRR routers
