@@ -23,6 +23,25 @@ export default defineConfig({
   // Links to files that aren't pages (notes templates, topology files) are fine on GitHub.
   ignoreDeadLinks: [/notes(\.md)?$/, /\.ya?ml$/],
 
+  // Links that leave the current lab (relative links starting with "../", e.g. a guide
+  // pointing back at Lab 00, or at the setup page) open in a new tab, so the reader can
+  // look something up without losing their place. Sidebar, nav and same-lab links don't.
+  markdown: {
+    config(md) {
+      const render = md.renderer.rules.link_open || ((tokens, idx, options, env, self) => self.renderToken(tokens, idx, options))
+      md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
+        const leavesLab = (tokens[idx].attrGet("href") || "").startsWith("../")
+        // Let VitePress turn "../x.md" into the page's real address first (it skips links
+        // that already have a target), then add the new-tab attributes and render again.
+        const html = render(tokens, idx, options, env, self)
+        if (!leavesLab) return html
+        tokens[idx].attrSet("target", "_blank")
+        tokens[idx].attrSet("rel", "noopener")
+        return self.renderToken(tokens, idx, options)
+      }
+    },
+  },
+
   themeConfig: {
     nav: [
       { text: "Setup", link: "/SETUP" },

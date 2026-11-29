@@ -27,11 +27,11 @@ In Lab 00 you connected two computers with one cable. Now you have four computer
 <div class="recap">
 <strong>Quick recap.</strong> If any of these feel shaky, the linked step in Lab 00's guide explains it.
 <ul>
-<li>An <strong>interface</strong> is where a machine plugs into a network, and a <strong>veth pair</strong> is a virtual cable between two interfaces (<a href="../00-orientation/guide#s3">Lab 00, steps 3–4</a>).</li>
-<li>Every interface has a <strong>MAC address</strong>. Data on a cable travels in <strong>frames</strong>, and every frame starts with "to" and "from" MAC addresses. <code>ff:ff:ff:ff:ff:ff</code> means "everyone" (<a href="../00-orientation/guide#s5">step 5</a>).</li>
-<li>An <strong>IP address</strong> like <code>10.1.0.1/24</code> is a house number on a street, and the routing table says which interface leads to which street (<a href="../00-orientation/guide#s6">steps 6–8</a>).</li>
-<li><strong>ARP</strong> turns an IP address into a MAC address: "who has 10.1.0.2?" goes to everyone, and the owner answers. Answers are kept in the <strong>neighbor table</strong> (<a href="../00-orientation/guide#s10">step 10</a>).</li>
-<li><code>tcpdump -nn -e -i eth1</code> shows every frame on an interface, MAC addresses included (<a href="../00-orientation/guide#s11">step 11</a>).</li>
+<li>An <strong>interface</strong> is where a machine plugs into a network, and a <strong>veth pair</strong> is a virtual cable between two interfaces (<a href="../00-orientation/guide#s3" target="_blank" rel="noopener">Lab 00, steps 3–4</a>).</li>
+<li>Every interface has a <strong>MAC address</strong>. Data on a cable travels in <strong>frames</strong>, and every frame starts with "to" and "from" MAC addresses. <code>ff:ff:ff:ff:ff:ff</code> means "everyone" (<a href="../00-orientation/guide#s5" target="_blank" rel="noopener">step 5</a>).</li>
+<li>An <strong>IP address</strong> like <code>10.1.0.1/24</code> is a house number on a street, and the routing table says which interface leads to which street (<a href="../00-orientation/guide#s6" target="_blank" rel="noopener">steps 6–8</a>).</li>
+<li><strong>ARP</strong> turns an IP address into a MAC address: "who has 10.1.0.2?" goes to everyone, and the owner answers. Answers are kept in the <strong>neighbor table</strong> (<a href="../00-orientation/guide#s10" target="_blank" rel="noopener">step 10</a>).</li>
+<li><code>tcpdump -nn -e -i eth1</code> shows every frame on an interface, MAC addresses included (<a href="../00-orientation/guide#s11" target="_blank" rel="noopener">step 11</a>).</li>
 </ul>
 </div>
 
@@ -146,7 +146,7 @@ As in Lab 00, the lab is described by `topology.clab.yml`. Read it before you bu
 </div>
 <div class="cmd-item">
 <div class="cmd-line"><span class="pr">$ </span>cat topology.clab.yml</div>
-<p class="why"><b>Why:</b> to see what you're about to build. <code>cat</code> prints a file (Lab 00, step 1).</p>
+<p class="why"><b>Why:</b> to see what you're about to build. <code>cat</code> prints a file (<a href="../00-orientation/guide#s1" target="_blank" rel="noopener">Lab 00, step 1</a>).</p>
 </div>
 </div>
 
@@ -188,7 +188,7 @@ topology:
 <li><span>3</span><span><strong><code>exec</code></strong> lists commands containerlab runs inside the node right after it starts. It's how a lab can come pre-configured.</span></li>
 <li><span>4</span><span><strong>Switch IPv6 off.</strong> <code>sysctl -w</code> changes a setting in the Linux kernel, and this one turns IPv6 off on an interface. IPv6 is a newer kind of IP address, and Linux uses it to chatter quietly in the background, which would clutter every capture in this lab. Module 2 covers it properly. The <code>default</code> line covers interfaces created later, like the one you'll build in step 5.</span></li>
 <li><span>5</span><span><strong>Give eth1 a readable MAC address.</strong> <code>ip link set eth1 address …</code> changes an interface's MAC. Real network cards get theirs from the factory. Here every host gets one that's easy to read in captures: h1 ends in <code>01</code>, h2 in <code>02</code>, and so on. The leading <code>02</code> marks a MAC as "locally administered," meaning someone made it up rather than a manufacturer.</span></li>
-<li><span>6</span><span><strong>An IP address</strong>, exactly as you added by hand in Lab 00 step 7. You've done this already, so this time it's done for you. All four hosts are on the same street, <code>10.1.0.0/24</code>.</span></li>
+<li><span>6</span><span><strong>An IP address</strong>, exactly as you added by hand in <a href="../00-orientation/guide#s7" target="_blank" rel="noopener">Lab 00 step 7</a>. You've done this already, so this time it's done for you. All four hosts are on the same street, <code>10.1.0.0/24</code>.</span></li>
 <li><span>7</span><span><strong>Four cables.</strong> Every host's <code>eth1</code> goes to a different port on sw: h1 to <code>eth1</code>, h2 to <code>eth2</code>, and so on. Nothing connects the hosts to each other directly. That's option B from step 1.</span></li>
 </ol>
 </div>
@@ -246,7 +246,7 @@ This lab watches traffic from several places at once, so it needs more windows t
 </table>
 </div>
 
-h4 doesn't need a window of its own, because this guide never has you type commands inside h4. The few times you need something from h4, you'll run a single command from window 5 with `docker exec clab-lab01-h4 …` (Lab 00 step 2 showed this form, without `-it`).
+h4 doesn't need a window of its own, because this guide never has you type commands inside h4. The few times you need something from h4, you'll run a single command from window 5 with `docker exec clab-lab01-h4 …` (<a href="../00-orientation/guide#s2" target="_blank" rel="noopener">Lab 00 step 2</a> showed this form, without `-it`).
 
 Check that the topology file's `exec` lines did their job:
 
@@ -259,7 +259,7 @@ eth1@if133       UP             <span class="m l2">02:00:00:00:00:01</span><span
 eth1@if133       UP             <span class="m l3">10.1.0.1/24</span><span class="n">2</span></pre>
 <ol class="callouts">
 <li><span>1</span><span>The made-up MAC address from the topology file.</span></li>
-<li><span>2</span><span>The IP address, and nothing else. In Lab 00 there was also a long <code>fe80::…</code> address here. That was IPv6, and it's switched off now.</span></li>
+<li><span>2</span><span>The IP address, and nothing else. In <a href="../00-orientation/guide#s7" target="_blank" rel="noopener">Lab 00 step 7</a> there was also a long <code>fe80::…</code> address here. That was IPv6, and it's switched off now.</span></li>
 </ol>
 </div>
 
@@ -303,12 +303,12 @@ You'll watch two of sw's ports while h1 tries. tcpdump can only listen on one in
 <div class="cmd-item">
 <span class="where">Window 1 (sw): start first, leave running</span>
 <div class="cmd-line"><span class="pr">sw ~ </span>tcpdump -nn -e -i eth1</div>
-<p class="why">Listens on sw's <code>eth1</code>, the port h1 is plugged into. The flags are the same as Lab 00 step 11.</p>
+<p class="why">Listens on sw's <code>eth1</code>, the port h1 is plugged into. The flags are the same as <a href="../00-orientation/guide#s11" target="_blank" rel="noopener">Lab 00 step 11</a>.</p>
 </div>
 <div class="cmd-item">
 <span class="where">Window 5 (your computer): start second, leave running</span>
 <div class="cmd-line"><span class="pr">$ </span>docker exec -it clab-lab01-sw tcpdump -nn -e -i eth2</div>
-<p class="why">A second capture on sw, on <code>eth2</code>, the port h2 is plugged into. <code>-it</code> matters here: without it, tcpdump holds its output back (Lab 00 step 11, "Only seeing the first line?").</p>
+<p class="why">A second capture on sw, on <code>eth2</code>, the port h2 is plugged into. <code>-it</code> matters here: without it, tcpdump holds its output back (<a href="../00-orientation/guide#s11" target="_blank" rel="noopener">Lab 00 step 11</a>, "Only seeing the first line?").</p>
 </div>
 <div class="cmd-item">
 <span class="where">Window 2 (h1)</span>
@@ -532,9 +532,51 @@ It keeps a **MAC table**: a list of which MAC address lives behind which port. L
 </div>
 </div>
 
-Now one ping, watched from the target (h2) and from a bystander (h3). First make h1 forget h2's MAC too (Lab 00 step 10), so the ARP question happens again.
+#### Why h1 has to forget too
 
-<details class="predict"><summary>h1 pings h2 once. Which of the four frames (ARP question, ARP answer, ping, reply) will the bystander h3 see?</summary>
+Your ping in step 5 left **two** memories behind, on two different machines. Clearing the switch's table was only half of it:
+
+<figure>
+<div class="fig-box">
+<svg viewBox="0 0 760 250" role="img" aria-label="Two tables to clear: h1's neighbor table, which maps 10.1.0.2 to h2's MAC, cleared with ip neigh flush; and sw's MAC table, which maps MACs to ports, cleared with bridge fdb flush.">
+<text x="190" y="22" text-anchor="middle" class="lbl-b">On h1: the neighbor table (IP → MAC)</text>
+<rect x="40" y="38" width="300" height="70" rx="8" class="note"/>
+<text x="60" y="64" class="lbl mono">10.1.0.2  →  02:00:00:00:00:02</text>
+<line x1="56" y1="60" x2="290" y2="60" class="s-bad"/>
+<text x="60" y="94" class="lbl-sm">learned from h2's ARP answer in step 5</text>
+<text x="190" y="136" text-anchor="middle" class="lbl-sm mono t-accent">h1 ~ ip neigh flush dev eth1</text>
+<text x="190" y="166" text-anchor="middle" class="lbl">so h1 must <tspan font-weight="600">ask with ARP again</tspan></text>
+<text x="190" y="186" text-anchor="middle" class="lbl-sm">(otherwise it skips straight to the ping)</text>
+<text x="570" y="22" text-anchor="middle" class="lbl-b">On sw: the MAC table (MAC → port)</text>
+<rect x="420" y="38" width="300" height="70" rx="8" class="note"/>
+<text x="440" y="62" class="lbl mono">02:00:00:00:00:01  →  eth1</text>
+<text x="440" y="86" class="lbl mono">02:00:00:00:00:02  →  eth2</text>
+<line x1="436" y1="58" x2="636" y2="58" class="s-bad"/><line x1="436" y1="82" x2="636" y2="82" class="s-bad"/>
+<text x="570" y="136" text-anchor="middle" class="lbl-sm mono t-accent">sw ~ bridge fdb flush dev br0 dynamic</text>
+<text x="570" y="166" text-anchor="middle" class="lbl">so sw must <tspan font-weight="600">learn the ports again</tspan></text>
+<text x="570" y="186" text-anchor="middle" class="lbl-sm">(otherwise it forwards without flooding)</text>
+<text x="380" y="236" text-anchor="middle" class="lbl-sm">two different tables, on two different machines: the end of this step compares them side by side</text>
+</svg>
+</div>
+<figcaption>To watch a first ping from scratch, both memories have to go. You already cleared sw's. h1's gets cleared in the same command as the ping, below.</figcaption>
+</figure>
+
+h1's table is its **neighbor table**, the one ARP fills in (<a href="../00-orientation/guide#s10" target="_blank" rel="noopener">Lab 00 step 10</a>). While h1 still remembers h2's MAC, it has no reason to ask "who has 10.1.0.2?", so it would skip the ARP question and send the ping straight away. You'd miss the most interesting frame. `ip neigh flush dev eth1` makes h1 forget, so the first frame is the ARP question again.
+
+#### Watch one ping from two places
+
+h1 will ping h2 once. You'll watch from **h2**, the machine being pinged, and from **h3**, a **bystander**: a machine that isn't part of the conversation at all.
+
+As in <a href="../00-orientation/guide#s11" target="_blank" rel="noopener">Lab 00 step 11</a>, a first ping is four frames, in this order:
+
+<ol class="bul">
+<li><strong>ARP question</strong>, from h1 to everyone: "who has 10.1.0.2?"</li>
+<li><strong>ARP answer</strong>, from h2 to h1: "10.1.0.2 is at <code>02:00:00:00:00:02</code>"</li>
+<li><strong>Ping</strong>, from h1 to h2</li>
+<li><strong>Reply</strong>, from h2 to h1</li>
+</ol>
+
+<details class="predict"><summary>Which of those four frames will arrive at h3, the bystander?</summary>
 <p><strong>Only the ARP question.</strong> It goes to everyone (<code>ff:ff:ff:ff:ff:ff</code>), so the switch sends it out of every port. By the time the other three frames come along, the switch has learned where h1 and h2 are, and sends those frames only where they need to go.</p>
 </details>
 
@@ -573,7 +615,7 @@ Now one ping, watched from the target (h2) and from a bystander (h3). First make
 <span class="m l2">02:00:00:00:00:01</span> dev <span class="m ac">eth1</span> master br0<span class="n">3</span>
 02:00:00:00:00:02 dev eth2 master br0</pre>
 <ol class="callouts">
-<li><span>1</span><span>h2 sees all four frames, the same sequence as Lab 00 step 11.</span></li>
+<li><span>1</span><span>h2 sees all four frames, the same sequence as <a href="../00-orientation/guide#s11" target="_blank" rel="noopener">Lab 00 step 11</a>.</span></li>
 <li><span>2</span><span>h3 sees <strong>only</strong> the ARP question, the one addressed to everyone. (h4 sees the same, if you check.)</span></li>
 <li><span>3</span><span>The switch learned two things: <code>…:01</code> (h1) is behind <code>eth1</code>, and <code>…:02</code> (h2) is behind <code>eth2</code>. It knows nothing about h3 and h4, because they haven't sent anything.</span></li>
 </ol>
@@ -702,7 +744,7 @@ Entries don't stay forever. Each one expires if its MAC hasn't been heard from f
 <div class="cmd-item">
 <div class="cmd-line"><span class="pr">sw ~ </span>ip -d link show br0 | grep -o 'ageing_time [0-9]*'</div>
 <dl class="parts">
-<dt>ip -d link show br0</dt><dd>Every detail about <code>br0</code> (Lab 00 step 4 used <code>-d</code> the same way). It's a lot of output.</dd>
+<dt>ip -d link show br0</dt><dd>Every detail about <code>br0</code> (<a href="../00-orientation/guide#s4" target="_blank" rel="noopener">Lab 00 step 4</a> used <code>-d</code> the same way). It's a lot of output.</dd>
 <dt>| grep -o '…'</dt><dd>The <code>|</code> ("pipe") feeds that output into <code>grep</code>, which prints only the part matching the pattern: the words <code>ageing_time</code> and the number after them.</dd>
 </dl>
 </div>
@@ -843,7 +885,7 @@ tcpdump has been translating frames into friendly text. Time to see what's actua
 <ol class="callouts">
 <li><span>1</span><span><strong>Bytes 0–5: destination MAC.</strong> <code>ff ff ff ff ff ff</code>, everyone. It's the very first thing in the frame, so a switch can decide where the frame goes before the rest has even arrived.</span></li>
 <li><span>2</span><span><strong>Bytes 6–11: source MAC.</strong> <code>02 00 00 00 00 01</code>, h1. This is what the switch learns from (rule 1).</span></li>
-<li><span>3</span><span><strong>Bytes 12–13: EtherType.</strong> What's inside the frame. <code>0806</code> means ARP, and <code>0800</code> means an IP packet. tcpdump reads this field to decide how to describe the rest. That's the <code>ethertype</code> column you've been reading since Lab 00.</span></li>
+<li><span>3</span><span><strong>Bytes 12–13: EtherType.</strong> What's inside the frame. <code>0806</code> means ARP, and <code>0800</code> means an IP packet. tcpdump reads this field to decide how to describe the rest. That's the <code>ethertype</code> column you've been reading since <a href="../00-orientation/guide#s11" target="_blank" rel="noopener">Lab 00 step 11</a>.</span></li>
 <li><span>4</span><span>Inside the ARP message: h1's IP address. <code>0a 01 00 01</code> is 10, 1, 0, 1, so 10.1.0.1. An IP address is just four bytes. The target, <code>0a01 0002</code>, is 10.1.0.2. (The ARP message also carries both MACs, plus a few bytes saying "Ethernet," "IPv4," and "this is a question." The answer to it says <code>0002</code> in that spot instead of <code>0001</code>.)</span></li>
 <li><span>5</span><span>The ping frame: to h2, from h1, EtherType <code>0800</code>, an IP packet.</span></li>
 <li><span>6</span><span>The IP packet starts here, at byte 14. <code>45</code> means "IPv4, with a standard 20-byte header."</span></li>
@@ -990,7 +1032,7 @@ Here are three problems that really happen on switched networks, plus one you'll
 02:00:00:00:00:02 &gt; 02:00:00:00:00:01, ethertype ARP (0x0806), length 42: <span class="m bad">Reply 10.1.0.2 is-at 02:00:00:00:00:02</span>, length 28
 <span></span>
 <span class="pr">h1 ~ </span>ip neigh show dev eth1
-10.1.0.2 lladdr <span class="m bad">02:00:00:00:00:04</span> REACHABLE</pre><p><code>arp</code> at the end of tcpdump means "only show ARP frames." <strong>Two answers</strong> to one question, and h1 kept h4's. Every "ping to h2" is going to h4. <code>arping -D -I eth1 -c 2 10.1.0.2</code> from h3 (Lab 00, case 12C) reports a reply too: someone already uses this address.</p></div>
+10.1.0.2 lladdr <span class="m bad">02:00:00:00:00:04</span> REACHABLE</pre><p><code>arp</code> at the end of tcpdump means "only show ARP frames." <strong>Two answers</strong> to one question, and h1 kept h4's. Every "ping to h2" is going to h4. <code>arping -D -I eth1 -c 2 10.1.0.2</code> from h3 (<a href="../00-orientation/guide#s12c" target="_blank" rel="noopener">Lab 00, case 12C</a>) reports a reply too: someone already uses this address.</p></div>
 <span>Why</span><div><p>The broadcast question reaches everyone, and both machines that claim 10.1.0.2 answer it. h1 believes the answer it accepted, which here was h4's. On a real network the winner can change from minute to minute, so connections to "h2" mysteriously break and recover.</p></div>
 <span>Fix</span><div><pre><span class="pr">$ </span>docker exec clab-lab01-h4 ip addr del 10.1.0.2/24 dev eth1
 <span class="pr">$ </span>docker exec clab-lab01-h4 ip addr add 10.1.0.4/24 dev eth1</pre><p>Then flush h1's neighbor table, so it stops believing h4.</p></div>

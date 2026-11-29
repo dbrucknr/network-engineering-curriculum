@@ -64,6 +64,12 @@ untaught concepts lose this reader; the approach below is what works.
   prompts in one box, and when commands go in different windows, give each its own labelled
   item ("Window 3 (h2)"). Several similar commands get a line like "Four separate commands.
   Type each one and press Enter."
+- **References to other pages are links, never bare text** like "(Lab 00 step 10)": link to the
+  exact step anchor (`../00-orientation/guide#s10`). Markdown links that start with `../` open
+  in a new tab automatically (`markdown.config` in `.vitepress/config.mjs`); links written as
+  raw HTML need `target="_blank" rel="noopener"` by hand. Same-lab links open normally.
+- **Don't make the reader decode a reference to act on it.** If a step depends on an earlier
+  idea (e.g. "make h1 forget"), say what and why in place, and link the earlier step for depth.
 - **Only claim the reader saw something if a guide step showed it**, including references to
   earlier labs ("you saw X in Lab 00"). Check the earlier guide before writing the reference;
   otherwise explain the thing directly.
