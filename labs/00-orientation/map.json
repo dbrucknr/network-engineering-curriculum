@@ -1,0 +1,11 @@
+{
+  "comment": "Drives the 'where am I' cards next to the guide's terminals: where each machine is drawn, and a short detail for it. Lab 00's addresses are set by the reader partway through (and changed on purpose in step 12), so the cards name the lab interface instead of an address. 'computer' is the reader's own machine, outside the lab.",
+  "viewBox": [0, 0, 150, 64],
+  "divider": 34,
+  "nodes": {
+    "computer": { "x": 15, "y": 32, "shape": "computer", "detail": "outside the lab" },
+    "h1": { "x": 68, "y": 32, "detail": "lab interface: eth1" },
+    "h2": { "x": 128, "y": 32, "detail": "lab interface: eth1" }
+  },
+  "links": [["h1", "h2"]]
+}

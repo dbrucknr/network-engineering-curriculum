@@ -46,6 +46,7 @@ The two computers are named **h1** and **h2**, short for "host 1" and "host 2." 
 <p>Every step has a <strong>Commands in this step</strong> box that breaks each command into its parts and says why you'd run it. Output is annotated with small numbers. Anything marked <span class="tag-ignore">ignore for now</span> is real, but you don't need it yet.</p>
 <p>One color code runs through the whole guide: <span class="chip l2">teal = Ethernet / MAC addresses</span> <span class="chip l3">amber = IP addresses</span> <span class="chip l4">violet = ping</span> <span class="chip bad">red = where it breaks</span>.</p>
 <p>Software analogies appear in violet-edged boxes. Skip them if they don't help.</p>
+<p>Every command and output sits in a small terminal window. Its title bar names the machine it runs on, and next to each command there's a little map of the lab with that machine lit up, so you can always tell where you are. The dashed box labelled <strong>you</strong> is your own computer, outside the lab.</p>
 </div>
 
 ## Part 1: Start the lab
@@ -274,6 +275,12 @@ ssh: connect to host clab-lab00-h1 port 22: Connection refused</div>
 </ul>
 </div>
 
+<div class="checkpoint">
+<strong>Checkpoint: a good place to take a break</strong>
+<p>The lab is running, and nothing on the lab cable has been set up yet. To stop: <code>containerlab destroy --cleanup</code>. To pick up again later, deploy, then reopen your windows (step 2):</p>
+<div class="cmd-line"><span class="pr">$ </span>containerlab deploy</div>
+</div>
+
 ## Part 2: Look around
 
 <div class="part-goals">
@@ -382,11 +389,14 @@ ssh: connect to host clab-lab00-h1 port 22: Connection refused</div>
     <span class="m ac">veth</span><span class="n">3</span> <span class="dim">addrgenmode eui64 numtxqueues 32 numrxqueues 32 gso_max_size 65536 ...</span></pre>
 <ol class="callouts">
 <li><span>1</span><span><strong>This interface's own number</strong>: 44, at the very start of the line.</span></li>
-<li><span>2</span><span><strong>The number of the other end</strong>: 45. On h2, the line starts with <code>45:</code> and says <code>@if44</code>. Each end points at the other, so they're one cable.</span></li>
+<li><span>2</span><span><strong>The number of the other end</strong>: 45, in a different container.</span></li>
 <li><span>3</span><span><code>veth</code> says it's one end of a veth pair. It doesn't say <em>which</em> pair. The numbers do.</span></li>
 <li class="ignore"><span>4</span><span><span class="tag-ignore">ignore for now</span>Everything dimmed is performance and kernel settings.</span></li>
 </ol>
 </div>
+<details class="predict"><summary>h1's eth1 is number 44, and its other end is number 45. Run the same command on h2: what number will its eth1 line start with, and what will it say after <code>@if</code>?</summary>
+<p><strong><code>45:</code> and <code>@if44</code>.</strong> h2's end <em>is</em> interface 45, and it points back at h1's 44. Each end records the other, which is how you know they're one cable. (Your own numbers will be different, but they'll point at each other in the same way.)</p>
+</details>
 <div class="aside swe col">
 <strong>Software analogy</strong>
 <p>A veth pair works like a Unix pipe or <code>socketpair()</code> with one end handed to each of two processes. The two ends are separate objects, but bytes written into one come out of the other.</p>
@@ -418,6 +428,12 @@ ssh: connect to host clab-lab00-h1 port 22: Connection refused</div>
 <li>A veth pair is a virtual cable. Each end records the other's interface number after <code>@if</code>.</li>
 <li>Every interface has a MAC address, and every frame carries a "to" and a "from" MAC. <code>ff:ff:ff:ff:ff:ff</code> means everyone.</li>
 </ul>
+</div>
+
+<div class="checkpoint">
+<strong>Checkpoint: a good place to take a break</strong>
+<p>The lab is running, and nothing on the lab cable has been set up yet. To stop: <code>containerlab destroy --cleanup</code>. Nothing has changed since the last checkpoint. To pick up again later, deploy, then reopen your windows (step 2):</p>
+<div class="cmd-line"><span class="pr">$ </span>containerlab deploy</div>
 </div>
 
 ## Part 3: Connect h1 and h2
@@ -453,6 +469,10 @@ ssh: connect to host clab-lab00-h1 port 22: Connection refused</div>
 <p>An IP address has the same two parts. The first part names the <strong>network</strong> (the street). The rest names one <strong>host</strong>, meaning one interface, on that network (the house). Machines on the same street can deliver to each other directly. To reach a different street, a machine needs outside help: a router, which you'll meet in Module 3.</p>
 <p>The catch: from the address alone, you can't tell where the street ends and the house number begins. That's what the number after the slash is for.</p>
 </div>
+<div class="aside limit col">
+<strong>Where this comparison breaks</strong>
+<p>A real street is a place, and a house can only be on one street. An IP "street" is just a range of numbers. Any interface can claim any house on any street, and nothing checks. That's how two machines can end up claiming the same house, or a machine can claim a house on a street it isn't even connected to. Step 12 shows both.</p>
+</div>
 <div class="addr-anatomy" aria-label="192.168.0.1/24 broken into network part 192.168.0, host part 1, and prefix length 24">
 <div class="addr-part net"><span class="big">192.168.0</span><span class="small">network part, the first 24 bits<br>= the street</span></div>
 <div class="addr-part host"><span class="big">.1</span><span class="small">host part, the last 8 bits<br>= the house number</span></div>
@@ -485,6 +505,10 @@ ssh: connect to host clab-lab00-h1 port 22: Connection refused</div>
 </div>
 <figcaption>With 8 bits left over, a <code>/24</code> street has 256 numbers. The first (<code>.0</code>) names the street itself. The last (<code>.255</code>) means "everyone on this street," the IP version of the broadcast MAC from step 5. Neither one should be given to a machine.</figcaption>
 </figure>
+<div class="aside myth col">
+<strong>Myth: "/24 means 24 machines"</strong>
+<p>It's a count of <em>bits</em>, not machines: the first 24 bits of the address name the street. That leaves 8 bits for house numbers, so a <code>/24</code> street has 256 numbers and room for 254 machines.</p>
+</div>
 <div class="aside rule col">
 <strong>The part that feels strange at first</strong>
 <p>In step 7 you'll run <code>ip addr add 192.168.0.1/24 dev eth1</code>. It looks like you're putting the whole street, <em>192.168.0.0 to 192.168.0.255</em>, onto h1's interface <em>and also</em> giving h1 one address inside that street. Both at once seems contradictory.</p>
@@ -595,6 +619,9 @@ eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</
 <p class="why"><b>Why:</b> this is how you check <em>which network</em> traffic will use, before or after a ping. Use it every time.</p>
 </div>
 </div>
+<details class="predict"><summary>In step 7 you only added an address. Will h1's routing table look any different from the "before" output in step 7?</summary>
+<p><strong>Yes: there's a new third line</strong>, for the street 192.168.0.0/24, out of eth1. You didn't type a route command. Linux added it when you added the address, and the notes below explain why.</p>
+</details>
 <div class="anno">
 <div class="cmd">on h1, after step 7: <b>ip route</b></div>
 <pre><span class="m ac">default</span><span class="n">1</span> via 172.20.20.1 dev eth0
@@ -698,6 +725,10 @@ eth1@if45        UP             <span class="m l3">192.168.0.1/24 10.30.0.1/24</
 <li><span>1</span><span><code>dev eth1</code>: it used the lab cable. Done, and properly proven.</span></li>
 </ol>
 </div>
+<div class="aside myth col">
+<strong>Myth: "If the ping works, the network works the way I think"</strong>
+<p>A successful ping only proves that <em>something</em> answered. It could have been the machine itself (step 12A), or the right machine reached over the wrong network (step 12D). <code>ip route get</code> is what proves the path.</p>
+</div>
 
 #### Try it: can your computer reach the lab cable?
 
@@ -716,6 +747,9 @@ eth1@if45        UP             <span class="m l3">192.168.0.1/24 10.30.0.1/24</
 <p class="why"><b>Why:</b> your computer has a routing table too, and works exactly like h1's in step 8. This asks it which way it would send the ping.</p>
 </div>
 </div>
+<details class="predict"><summary>Your computer reached h1's management address in step 1. Will it reach h1's lab address, 192.168.0.1?</summary>
+<p><strong>No.</strong> Your computer is connected to the management network, but not to the lab cable. Only h1 and h2 are plugged into that.</p>
+</details>
 <div class="anno">
 <div class="cmd">output on your computer</div>
 <pre><span class="pr">$ </span>ping -c 2 -W 1 192.168.0.1
@@ -729,6 +763,10 @@ eth1@if45        UP             <span class="m l3">192.168.0.1/24 10.30.0.1/24</
 </div>
 <div class="col">
 <p><strong>Why it fails:</strong> the lab cable only connects h1 and h2. Your computer isn't plugged into it, so it has no route for 192.168.0.x. It uses its default route instead, out to your home router, which has never heard of your lab and drops the ping. This is the same thing that happens to h1 in step 12B.</p>
+<div class="aside myth col">
+<strong>Myth: "My computer is on the lab network, because the lab runs on my computer"</strong>
+<p>The lab's containers run <em>inside</em> your computer, but that doesn't plug your computer into their cable. Your computer reaches the nodes only through the management network.</p>
+</div>
 <div class="aside warn">
 <strong>If you get a reply</strong>
 <p>If your home network uses 192.168.0.x (step 6 showed how to check), a device in your house may answer this ping. That reply isn't from h1. It's exactly the confusion step 6 warned about. Use a different street for the lab, such as 10.10.0.0/24.</p>
@@ -742,6 +780,13 @@ eth1@if45        UP             <span class="m l3">192.168.0.1/24 10.30.0.1/24</
 <li>Two machines can talk directly if they're on the same street, with different house numbers, on the interface that's actually connected.</li>
 <li>Adding an address creates a route automatically. <code>ip route get</code> shows which way traffic will really go.</li>
 </ul>
+</div>
+
+<div class="checkpoint">
+<strong>Checkpoint: a good place to take a break</strong>
+<p>h1 and h2 now have addresses on the lab cable. Those live only in memory: if you destroy the lab, they're gone. To pick up again later, deploy, reopen your windows, and add them back, one in each window:</p>
+<div class="cmd-line"><span class="pr">h1 ~ </span>ip addr add 192.168.0.1/24 dev eth1</div>
+<div class="cmd-line"><span class="pr">h2 ~ </span>ip addr add 192.168.0.2/24 dev eth1</div>
 </div>
 
 ## Part 4: See it happen, then break it
@@ -789,6 +834,10 @@ eth1@if45        UP             <span class="m l3">192.168.0.1/24 10.30.0.1/24</
 <div class="aside swe col">
 <strong>Software analogy</strong>
 <p>ARP is like DNS for one cable: a lookup from a logical name (IP) to a physical one (MAC), with a cache that expires. The difference is that there's no server. You shout the question and the owner answers.</p>
+</div>
+<div class="aside limit col">
+<strong>Where this comparison breaks</strong>
+<p>DNS works across the whole internet. ARP only reaches machines on the same cable, because the question goes to the broadcast address, which never leaves it. To reach a machine on another street, h1 needs a router in between. That's Module 3.</p>
 </div>
 
 #### Try it: forget, then relearn
@@ -846,6 +895,9 @@ eth1@if45        UP             <span class="m l3">192.168.0.1/24 10.30.0.1/24</
 </dl>
 </div>
 </div>
+<details class="predict"><summary>h1 has just forgotten h2's MAC address. How many frames will cross the cable <em>before</em> the ping itself?</summary>
+<p><strong>Two:</strong> the ARP question ("who has 192.168.0.2?") and its answer. h1 can't build the ping's frame until it knows h2's MAC.</p>
+</details>
 <figure>
 <div class="fig-box">
 <svg viewBox="0 0 760 420" role="img" aria-label="Sequence: h1 checks its routes, broadcasts an ARP request, h2 sends an ARP reply with its MAC, h1 saves it, then sends a ping and h2 replies.">
@@ -940,6 +992,11 @@ listening on eth1, link-type EN10MB (Ethernet), snapshot length 262144 bytes</di
 </div>
 </div>
 </div>
+</div>
+
+<div class="aside limit col">
+<strong>Where the envelope comparison breaks</strong>
+<p>Real envelopes are sealed, and headers aren't. Any device that handles a frame can read as deep into it as it likes. The layers are about which part each device <em>needs</em> to read, and Lab 01 shows a device that reads only the outermost one.</p>
 </div>
 
 ### 12. Break it on purpose {#s12}
@@ -1216,6 +1273,30 @@ IP 192.168.0.1 &gt; 192.168.0.2: ICMP echo request, ...     <span class="pr"># r
 </table>
 </div>
 
+### Check yourself {#self-check}
+
+Try to answer each one before opening it.
+
+**1.** On h1, `ip -d link show eth1` starts with `44: eth1@if45`. On h2, it starts with `45: eth1@if44`. What does that tell you?
+
+<details class="answer"><summary>Answer</summary><p>They're the two ends of the same virtual cable (a veth pair). Each interface's own number appears at the start of its line, and each records its partner's number after <code>@if</code>.</p></details>
+
+**2.** You give h1 `10.20.0.1/24` and h2 `10.20.0.2/24`, both on `eth1`. Can they ping each other?
+
+<details class="answer"><summary>Answer</summary><p>Yes. Same street (10.20.0, same <code>/24</code>), different house numbers, and both addresses are on the interface that's actually connected.</p></details>
+
+**3.** On h1, `ping 192.168.0.1` succeeds. Does that prove the lab cable works?
+
+<details class="answer"><summary>Answer</summary><p>No. That's h1's own address, so the ping never left h1. <code>ip route get 192.168.0.1</code> would say <code>local … dev lo</code>.</p></details>
+
+**4.** Why does the first ping to h2 put two extra frames on the cable?
+
+<details class="answer"><summary>Answer</summary><p>h1 needs h2's MAC address to build the frame, so it first asks with ARP (one question to everyone, one answer back). The answer is cached in h1's neighbor table, so the next ping skips it.</p></details>
+
+**5.** Your computer can ping h1's management address, but not `192.168.0.1`. Why?
+
+<details class="answer"><summary>Answer</summary><p>Your computer is on the management network, not the lab cable. It has no route to 192.168.0.x, so it sends the ping out its own default route, toward your home router, and h1 never sees it.</p></details>
+
 #### You've finished the guide when you can, without looking:
 
 <ul class="checks">
@@ -1226,6 +1307,6 @@ IP 192.168.0.1 &gt; 192.168.0.2: ICMP echo request, ...     <span class="pr"># r
 <li>name the case from step 12 when you see its symptom</li>
 </ul>
 <footer>
-<p><strong>Next:</strong> <code>EXERCISES.md</code> in this folder. It practices these skills with different addresses. Keep this guide open next to it and use the cheat sheet.</p>
+<p><strong>Next:</strong> the <a href="EXERCISES">exercises</a> for this lab. They practice these skills with different addresses. Keep this guide open next to them and use the cheat sheet.</p>
 <p>Comes back in: MAC addresses, broadcast and ARP in Module 1 (Lab 01) · other street sizes in Module 2 · routers and reaching other streets in Module 3.</p>
 </footer>
