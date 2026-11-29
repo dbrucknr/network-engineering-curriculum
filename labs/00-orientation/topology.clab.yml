@@ -8,10 +8,10 @@ topology:
     # Linux hosts (netshoot = Linux + a big toolbox: tcpdump, ip, ss, dig, iperf3, arping...)
     h1:
       kind: linux
-      image: nicolaka/netshoot:latest
+      image: nicolaka/netshoot:v0.17
     h2:
       kind: linux
-      image: nicolaka/netshoot:latest
+      image: nicolaka/netshoot:v0.17
 
   links:
     # A virtual "cable" (a veth pair) between h1's eth1 and h2's eth1.

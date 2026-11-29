@@ -6,7 +6,7 @@ name: lab01
 topology:
   defaults:
     kind: linux
-    image: nicolaka/netshoot:latest
+    image: nicolaka/netshoot:v0.17
 
   nodes:
     sw:

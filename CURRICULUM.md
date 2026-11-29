@@ -23,7 +23,8 @@ explains the handful of ideas every later lab depends on.
    Troubleshooting is most of the real job.
 5. **Record**: fill in the lab's `notes.md`, especially the "What confused me" parts. From
    Module 3 on, you'll also write short explanations in your own words.
-6. **Checkpoint**: you're done when you can meet every "Done when" item *without notes*.
+6. **Checkpoint**: you're done when you can meet every "Done when" item *without the guide*.
+   A cheat sheet is fine: the goal is knowing what to do and why, not memorizing every flag.
 
 **Pacing:** the time estimates assume roughly 5–8 hours/week. Spend longer if you need to.
 Modules 1–3 are the foundation for everything else, so don't rush them.

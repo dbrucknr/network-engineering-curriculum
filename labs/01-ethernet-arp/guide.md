@@ -159,7 +159,7 @@ As in Lab 00, the lab is described by `topology.clab.yml`. Read it before you bu
 topology:
   <span class="m ac">defaults:</span><span class="n">1</span>
     kind: linux
-    image: nicolaka/netshoot:latest
+    image: nicolaka/netshoot:v0.17
 <span></span>
   nodes:
     <span class="m ac">sw:</span><span class="n">2</span>
@@ -1195,7 +1195,7 @@ Try to answer each one before opening it.
 
 <details class="answer"><summary>Answer</summary><p>It works at layer 2: it only reads the Ethernet header's MAC addresses to decide which port a frame goes out of. IP addresses are one layer deeper, inside the frame, and the switch never needs to look at them.</p></details>
 
-**You've finished the guide when you can, without looking:**
+**You've finished the guide when you can, without the walkthrough (the cheat sheet is fine):**
 
 <ul class="checks">
 <li>build a switch from a plain Linux box, and show which ports belong to it</li>

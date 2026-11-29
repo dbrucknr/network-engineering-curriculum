@@ -219,6 +219,28 @@ address, so when the address went, it went too.)*
 
 ---
 
+## Exercise 8: Keep a capture
+
+**Task:** start a fresh lab, put h1 and h2 back on the street from Exercise 3 (h1 `10.10.0.11/24`,
+h2 `10.10.0.12/24`), and this time save the capture **on h1** while **h2** pings h1.
+
+1. On h1, start a capture that writes to `/tmp/ex8.pcap` and keeps only ARP and ping frames.
+2. On h2, flush the neighbor table and send one ping to `10.10.0.11`.
+3. Stop the capture on h1 and read the file back.
+4. Copy the file to your computer, then destroy the lab.
+5. Open your copy in Wireshark.
+
+**Look back at:** guide step 11, "Keep a capture."
+
+**Success looks like:** reading the file back on h1 shows four lines; after
+`containerlab destroy --cleanup`, `ls -l ex8.pcap` on your computer still lists the file; Wireshark
+shows four rows, the first with Destination `Broadcast`.
+
+**Check:** in Wireshark, which row is the ping's reply, and which row does its Info column say
+it answers? *(The words in parentheses at the end of that row.)*
+
+---
+
 ## Done when
 
 You can do each of these without the guide (the cheat sheet is fine):
@@ -227,6 +249,7 @@ You can do each of these without the guide (the cheat sheet is fine):
 - [ ] Show that two interfaces are one cable, using their numbers
 - [ ] Put two hosts on a street you choose, ping both ways, and prove the pings used `eth1`
 - [ ] Capture a ping and name each of the four lines
+- [ ] Save a capture to a file, copy it to your computer before destroying the lab, and open it in Wireshark
 - [ ] Name the broken case (12A–12E) from its symptoms
 
 When you're done: `containerlab destroy --cleanup`, then on to Lab 01.
