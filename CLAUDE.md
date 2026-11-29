@@ -149,6 +149,10 @@ labs/NN-short-name/
 - Check with `npm run docs:build` (fails on broken pages and dead links) and look at the result
   with `npm run docs:preview` (restart it after each rebuild; it caches file names).
   Headless screenshots work: `firefox --headless --window-size=1400,1000 --screenshot out.png URL`.
+  If Firefox hangs on the preview server (it sometimes stops answering browsers while `curl`
+  still works), serve the build with Python instead: symlink `.vitepress/dist` as
+  `<dir>/network-engineering-curriculum`, run `python3 -m http.server` in `<dir>`, and open the
+  `.html` file directly (e.g. `/network-engineering-curriculum/labs/01-ethernet-arp/guide.html`).
 - Pushing to `main` deploys via `.github/workflows/deploy-site.yml`. The claude.ai artifact
   copy of the Lab 00 guide is retired; don't update it.
 
