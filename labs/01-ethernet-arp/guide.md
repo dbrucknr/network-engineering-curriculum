@@ -7,7 +7,7 @@ outline: [2, 3]
 
 <p class="eyebrow">Lab 01 guide</p>
 
-In Lab 00 you connected two computers with one cable. Lovely. Now you have four computers, and every one of them wants to talk to every other one. This lab is about the device that makes that possible: the **switch**. You'll start with a box that has four cables plugged into it and does absolutely nothing useful, turn it into a working switch, and then watch it learn, forward, shout, forget and get confused.
+In Lab 00 you connected two computers with one cable. Now you have four computers, and every one of them wants to talk to every other one. This lab is about the device that makes that possible: the **switch**. You'll start with a box that has four cables plugged into it and does absolutely nothing useful, turn it into a working switch, and then watch it learn where every machine is, flood frames when it doesn't know, forget on purpose, and get confused by duplicate addresses.
 
 **What you'll learn**
 
@@ -38,6 +38,14 @@ In Lab 00 you connected two computers with one cable. Lovely. Now you have four 
 The same conventions as Lab 00 apply: `$` means your own computer's terminal, `h1 ~` means a shell inside h1, and this lab adds `sw ~` for a shell inside the box called sw. Type only what comes after the prompt.
 
 ## Part 1: The problem
+
+<div class="part-goals">
+<strong>In this part</strong>
+<ul>
+<li>See why joining every pair of machines with its own cable stops working as networks grow.</li>
+<li>Meet the device that solves it, the switch, through an analogy, and learn where that analogy breaks.</li>
+</ul>
+</div>
 
 ### 1. From two hosts to four {#s1}
 
@@ -105,7 +113,24 @@ Option B needs one cable per machine, however many machines there are. But it mo
 <p>A real mail clerk is given a list of who sits where. A switch starts with no list at all and has to work it out by watching traffic, which is most of what this lab is about. And when a real clerk doesn't know where someone sits, they ask around. A switch makes a copy of the letter and sends it down <em>every</em> tube instead. (Yes, really. Step 8.)</p>
 </div>
 
+<div class="takeaways">
+<strong>Takeaways from part 1</strong>
+<ul>
+<li>Cabling every pair of machines needs n × (n − 1) ÷ 2 cables, and every machine needs n − 1 interfaces. That stops being practical almost immediately.</li>
+<li>A switch gives every machine one cable, and passes each frame out of the port where its destination is.</li>
+<li>A switch isn't told where machines are. It has to work that out for itself.</li>
+</ul>
+</div>
+
 ## Part 2: Start the lab
+
+<div class="part-goals">
+<strong>In this part</strong>
+<ul>
+<li>Read the lab's topology file, including two new things it does: setting MAC addresses and switching IPv6 off.</li>
+<li>Start the lab and set up one window per machine you'll type into.</li>
+</ul>
+</div>
 
 ### 2. Meet the lab {#s2}
 
@@ -238,6 +263,15 @@ eth1@if133       UP             <span class="m l3">10.1.0.1/24</span><span class
 </ol>
 </div>
 
+<div class="takeaways">
+<strong>Takeaways from part 2</strong>
+<ul>
+<li><code>exec</code> lines in a topology file run commands inside a node as soon as it starts.</li>
+<li>All four hosts share the street 10.1.0.0/24 and have easy-to-read MACs ending in their host number. Nothing connects them except sw.</li>
+<li>Each window has its own prompt (<code>sw ~</code>, <code>h1 ~</code>, <code>$</code>), and a command goes in the window whose prompt matches.</li>
+</ul>
+</div>
+
 <div class="checkpoint">
 <strong>Checkpoint: a good place to take a break</strong>
 <p>The lab is running and nothing has been changed yet. To stop: <code>containerlab destroy --cleanup</code>. To pick up again later, deploy and reopen your five windows:</p>
@@ -245,6 +279,14 @@ eth1@if133       UP             <span class="m l3">10.1.0.1/24</span><span class
 </div>
 
 ## Part 3: A box is not a switch
+
+<div class="part-goals">
+<strong>In this part</strong>
+<ul>
+<li>Prove that a box with cables plugged into it doesn't pass frames along by itself.</li>
+<li>Turn that box into a working switch with a Linux bridge.</li>
+</ul>
+</div>
 
 ### 4. Four cables, no switch {#s4}
 
@@ -436,6 +478,16 @@ Six commands, and a box with cables in it became a switch.
 <p>Check: <code>ip -br addr show br0</code> on sw prints <code>br0 UP</code> and no address at all. sw has no IP address on any of its four lab ports either, and it just switched your ping perfectly well. A switch works entirely with MAC addresses. (Real switches often <em>do</em> have an IP address, but it's for managing the switch, like your lab nodes' management addresses. It has nothing to do with passing frames along.)</p>
 </div>
 
+<div class="takeaways">
+<strong>Takeaways from part 3</strong>
+<ul>
+<li>An ordinary machine keeps the frames that arrive on its interfaces. It never copies them out of another port.</li>
+<li><code>UP</code> means connected, not "passing traffic."</li>
+<li>A bridge is a software switch: create it, switch it on, and attach ports with <code>master br0</code>.</li>
+<li>A switch needs no IP address to switch frames.</li>
+</ul>
+</div>
+
 <div class="checkpoint">
 <strong>Checkpoint: a good place to take a break</strong>
 <p>You have a working switch. It lives only in sw's memory, though: if you destroy the lab, the bridge is gone. To pick up later, deploy, reopen your windows, and rebuild the switch with these three commands in your sw window, one at a time:</p>
@@ -446,6 +498,14 @@ Six commands, and a box with cables in it became a switch.
 </div>
 
 ## Part 4: How a switch learns
+
+<div class="part-goals">
+<strong>In this part</strong>
+<ul>
+<li>Watch the switch learn where each machine is, and see what it does when it doesn't know.</li>
+<li>Watch learned entries expire, and find out why switches forget on purpose.</li>
+</ul>
+</div>
 
 ### 6. The switch's MAC table {#s6}
 
@@ -718,12 +778,30 @@ This is called **unknown unicast flooding** ("unicast" means a frame for one spe
 
 Clean up: `ip neigh del 10.1.0.99 dev eth1` in your h1 window.
 
+<div class="takeaways">
+<strong>Takeaways from part 4</strong>
+<ul>
+<li>Three rules: <strong>learn</strong> the source MAC's port, <strong>forward</strong> to a known destination's port, <strong>flood</strong> everything addressed to everyone or to an unknown MAC.</li>
+<li>The switch only learns from frames it receives, so a silent machine never appears in its table.</li>
+<li>Entries expire (after 5 minutes by default), so a machine that moves to another port is found again.</li>
+<li>The switch's MAC table (MAC → port) and a host's neighbor table (IP → MAC) are different tables, on different machines, answering different questions.</li>
+</ul>
+</div>
+
 <div class="checkpoint">
 <strong>Checkpoint: a good place to take a break</strong>
 <p>You've seen all three of the switch's rules in action. If you stop here and destroy the lab, rebuild the switch with the commands from the checkpoint at the end of step 5 when you come back.</p>
 </div>
 
 ## Part 5: Inside the frame
+
+<div class="part-goals">
+<strong>In this part</strong>
+<ul>
+<li>Read an Ethernet frame byte by byte.</li>
+<li>Put names to what you've seen: layer 2 and layer 3.</li>
+</ul>
+</div>
 
 ### 9. Read a frame byte by byte {#s9}
 
@@ -853,12 +931,29 @@ A switch is called a **layer 2 device** because it only reads the outermost wrap
 <p>Look back at the bytes: ARP rides directly inside an Ethernet frame (EtherType <code>0806</code>), with no IP packet around it. It's a helper that sits between the layers, carrying layer 3 addresses in a layer 2 frame, so it can't be pinned to either one. You'll sometimes hear it jokingly called "layer 2.5."</p>
 </div>
 
+<div class="takeaways">
+<strong>Takeaways from part 5</strong>
+<ul>
+<li>An Ethernet frame starts with 14 bytes: destination MAC, source MAC, EtherType.</li>
+<li>The EtherType says what's inside: <code>0806</code> for ARP, <code>0800</code> for an IP packet.</li>
+<li>Each layer wraps the next. A switch is a layer 2 device: it reads only the Ethernet header, which is why it never needs IP.</li>
+</ul>
+</div>
+
 <div class="checkpoint">
 <strong>Checkpoint: a good place to take a break</strong>
 <p>That's the theory done. What's left is breaking things, and a simulator to play with.</p>
 </div>
 
 ## Part 6: Break it, then play with it
+
+<div class="part-goals">
+<strong>In this part</strong>
+<ul>
+<li>Recognize three real switching problems from their symptoms, plus one you only do on paper.</li>
+<li>Test your understanding of the three rules in a simulator.</li>
+</ul>
+</div>
 
 ### 11. Break it on purpose {#s11}
 
@@ -999,6 +1094,16 @@ Here are three problems that really happen on switched networks, plus one you'll
 This follows the same three rules as your bridge. Start with **Replay the first ping**, and compare each frame with the table in step 6. Then send your own frames: try a frame to "a MAC nobody has," then let the entries age out and send again, then tick the duplicate-MAC box and alternate frames from h2 and h4.
 
 <SwitchSimulator />
+
+<div class="takeaways">
+<strong>Takeaways from part 6</strong>
+<ul>
+<li>Duplicate IP: two answers to one ARP question, and pings that "work" while reaching the wrong machine.</li>
+<li>Duplicate MAC: the switch's table flips between ports, and traffic randomly goes to the wrong one.</li>
+<li>Detached port: everything says <code>UP</code>, and the machine reaches nothing.</li>
+<li>Two paths between two switches create a loop, and broadcasts circle forever. Spanning Tree (Module 5) prevents it.</li>
+</ul>
+</div>
 
 ### Cheat sheet {#cheat}
 

@@ -317,3 +317,11 @@
 .vp-doc .tool button.plain { font-size: 0.85rem; padding: 0.35rem 0.8rem; border-radius: 6px; border: 1px solid var(--g-line); background: var(--g-bg); color: var(--g-ink); cursor: pointer; }
 .vp-doc .tool button:focus-visible { outline: 2px solid var(--g-accent); outline-offset: 2px; }
 .vp-doc .tool .check { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; font-weight: 400; }
+
+/* Part openers and closers: what this part is for, and what to take away from it */
+.vp-doc .part-goals { margin: 0.6rem 0 1.4rem; padding: 0.8rem 1.1rem; border-radius: 10px; background: var(--g-term); }
+.vp-doc .part-goals > strong:first-child, .vp-doc .takeaways > strong:first-child { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.vp-doc .part-goals > strong:first-child { color: var(--g-muted); }
+.vp-doc .part-goals ul, .vp-doc .takeaways ul { margin: 0.4rem 0 0; }
+.vp-doc .takeaways { margin: 2rem 0 1rem; padding: 0.9rem 1.1rem; border-radius: 10px; border: 1.5px solid var(--g-accent); background: color-mix(in srgb, var(--g-accent) 6%, var(--g-surface)); }
+.vp-doc .takeaways > strong:first-child { color: var(--g-accent); }

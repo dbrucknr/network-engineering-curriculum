@@ -51,6 +51,10 @@ untaught concepts lose this reader; the approach below is what works.
   address to switch"), so the reader recognizes them when they meet them.
 - **Recap and self-check.** Open each guide with a short "From Lab NN you already know" recap
   (3–5 lines, linked), and close with a few self-check questions with collapsed answers.
+- **Part openers and closers.** Right under each `## Part N` heading, a `.part-goals` box ("In
+  this part", 2–3 goals). At the end of each part, a `.takeaways` box (3–5 points) stating
+  what the reader should now *understand* (mental models, not a list of commands), placed
+  just before the part's closing checkpoint if it has one.
 - **Checkpoints.** Break long guides into parts, and between parts add a `.checkpoint` box: a
   good place to stop, what state the lab is in, and the exact commands to resume later
   (including anything lost on `containerlab destroy`).

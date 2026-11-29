@@ -50,6 +50,15 @@ The two computers are named **h1** and **h2**, short for "host 1" and "host 2." 
 
 ## Part 1: Start the lab
 
+<div class="part-goals">
+<strong>In this part</strong>
+<ul>
+<li>Read the lab's topology file and start the lab.</li>
+<li>Learn the two networks every node is on, and reach h1 from your own computer.</li>
+<li>Open a shell inside a lab machine.</li>
+</ul>
+</div>
+
 ### 1. Meet the lab, then start it {#s1}
 
 <div class="col">
@@ -256,7 +265,25 @@ ssh: connect to host clab-lab00-h1 port 22: Connection refused</div>
 <p>Machines you manage over a network do run an SSH server. That includes the network devices you'll meet from Module 3 on, because SSH is how engineers manage real network equipment. On real equipment there's no Docker, so SSH is how you'll reach almost everything: servers and network devices alike.</p>
 </div>
 
+<div class="takeaways">
+<strong>Takeaways from part 1</strong>
+<ul>
+<li>Each lab machine is a container, and the topology file names them and says how they're cabled.</li>
+<li>Every node is on two networks: the lab cable (your experiments) and the management network (how you reach the nodes).</li>
+<li><code>$</code> commands run on your computer, and <code>h1 ~</code> commands run inside h1. <code>docker exec</code> gets you inside.</li>
+</ul>
+</div>
+
 ## Part 2: Look around
+
+<div class="part-goals">
+<strong>In this part</strong>
+<ul>
+<li>Find a machine's interfaces and check that they're up.</li>
+<li>Prove which two interfaces are the two ends of one virtual cable.</li>
+<li>Learn what a MAC address is and where you'll see one.</li>
+</ul>
+</div>
 
 ### 3. Interfaces: where a machine plugs into a network {#s3}
 
@@ -384,7 +411,25 @@ ssh: connect to host clab-lab00-h1 port 22: Connection refused</div>
 </table>
 </div>
 
+<div class="takeaways">
+<strong>Takeaways from part 2</strong>
+<ul>
+<li>An interface is where a machine plugs into a network: <code>lo</code> (itself), <code>eth0</code> (management), <code>eth1</code> (the lab cable).</li>
+<li>A veth pair is a virtual cable. Each end records the other's interface number after <code>@if</code>.</li>
+<li>Every interface has a MAC address, and every frame carries a "to" and a "from" MAC. <code>ff:ff:ff:ff:ff:ff</code> means everyone.</li>
+</ul>
+</div>
+
 ## Part 3: Connect h1 and h2
+
+<div class="part-goals">
+<strong>In this part</strong>
+<ul>
+<li>Understand what an IP address and a prefix like <code>/24</code> mean.</li>
+<li>Give both hosts addresses, read the routing table, and ping across the cable.</li>
+<li>Prove which network a ping actually used.</li>
+</ul>
+</div>
 
 ### 6. How IP addresses work {#s6}
 
@@ -690,7 +735,25 @@ eth1@if45        UP             <span class="m l3">192.168.0.1/24 10.30.0.1/24</
 </div>
 </div>
 
+<div class="takeaways">
+<strong>Takeaways from part 3</strong>
+<ul>
+<li>An IP address names one house (<code>.1</code>), and the prefix (<code>/24</code>) says how long its street is. Neither machine owns the street.</li>
+<li>Two machines can talk directly if they're on the same street, with different house numbers, on the interface that's actually connected.</li>
+<li>Adding an address creates a route automatically. <code>ip route get</code> shows which way traffic will really go.</li>
+</ul>
+</div>
+
 ## Part 4: See it happen, then break it
+
+<div class="part-goals">
+<strong>In this part</strong>
+<ul>
+<li>See how a machine finds another's MAC address (ARP).</li>
+<li>Watch a ping cross the cable, frame by frame.</li>
+<li>Break the setup five ways, and learn to recognize each from its symptoms.</li>
+</ul>
+</div>
 
 ### 10. ARP: from IP address to MAC address {#s10}
 
@@ -1118,6 +1181,15 @@ IP 192.168.0.1 &gt; 192.168.0.2: ICMP echo request, ...     <span class="pr"># r
 
 <p class="col">Type in any addresses and this works out what Linux would do, step by step, using the same rules you just saw. Use it to predict, then try it for real in the lab. The buttons load cases 12B–12E, plus the bonus <code>.255</code> case. (12A isn't included, because the tool always pings h2's address.)</p>
 <PingSimulator />
+
+<div class="takeaways">
+<strong>Takeaways from part 4</strong>
+<ul>
+<li>ARP asks everyone "who has this IP?", the owner answers, and the answer is cached in the neighbor table. Flushing it is safe.</li>
+<li>A first ping is an ARP question and answer, then the ping and its reply.</li>
+<li>A successful ping only proves <em>something</em> answered. Check which interface it used, on both machines.</li>
+</ul>
+</div>
 
 ### Cheat sheet {#cheat}
 
