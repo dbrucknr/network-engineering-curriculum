@@ -12,9 +12,9 @@ export default defineConfig({
   srcExclude: [
     "README.md", // the GitHub landing page; index.md is the site's home page
     "CLAUDE.md",
+    "CLAUDE.local.md", // personal and gitignored; never part of the site
     "**/notes.md", // the learner's personal notes stay out of the site
     "quickstart/**",
-    "labs/01-ethernet-arp/**", // not rebuilt in the guide format yet
     "node_modules/**",
   ],
   rewrites: {
@@ -23,11 +23,36 @@ export default defineConfig({
   // Links to files that aren't pages (notes templates, topology files) are fine on GitHub.
   ignoreDeadLinks: [/notes(\.md)?$/, /\.ya?ml$/],
 
+  // Links that leave the current lab (relative links starting with "../", e.g. a guide
+  // pointing back at Lab 00, or at the setup page) open in a new tab, so the reader can
+  // look something up without losing their place. Sidebar, nav and same-lab links don't.
+  markdown: {
+    config(md) {
+      const render = md.renderer.rules.link_open || ((tokens, idx, options, env, self) => self.renderToken(tokens, idx, options))
+      md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
+        const leavesLab = (tokens[idx].attrGet("href") || "").startsWith("../")
+        // Let VitePress turn "../x.md" into the page's real address first (it skips links
+        // that already have a target), then add the new-tab attributes and render again.
+        const html = render(tokens, idx, options, env, self)
+        if (!leavesLab) return html
+        tokens[idx].attrSet("target", "_blank")
+        tokens[idx].attrSet("rel", "noopener")
+        return self.renderToken(tokens, idx, options)
+      }
+    },
+  },
+
   themeConfig: {
     nav: [
       { text: "Setup", link: "/SETUP" },
       { text: "Curriculum", link: "/CURRICULUM" },
-      { text: "Lab 00", link: "/labs/00-orientation/guide" },
+      {
+        text: "Labs",
+        items: [
+          { text: "Lab 00: Connect two Linux hosts", link: "/labs/00-orientation/guide" },
+          { text: "Lab 01: Build a switch", link: "/labs/01-ethernet-arp/guide" },
+        ],
+      },
     ],
     sidebar: [
       {
@@ -43,6 +68,14 @@ export default defineConfig({
           { text: "Overview", link: "/labs/00-orientation/" },
           { text: "Guide: Connect two Linux hosts", link: "/labs/00-orientation/guide" },
           { text: "Exercises", link: "/labs/00-orientation/EXERCISES" },
+        ],
+      },
+      {
+        text: "Lab 01: Ethernet & switching",
+        items: [
+          { text: "Overview", link: "/labs/01-ethernet-arp/" },
+          { text: "Guide: Build a switch", link: "/labs/01-ethernet-arp/guide" },
+          { text: "Exercises", link: "/labs/01-ethernet-arp/EXERCISES" },
         ],
       },
     ],

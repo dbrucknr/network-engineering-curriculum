@@ -1,155 +1,94 @@
 # Lab 01: My Notes
 
-> Section numbers match `EXERCISES.md`. **Write the Prediction before running anything.**
-> Paste real command output under Result. "Why" is the most important part, so fill it in
-> even when your prediction was right.
+> One section per exercise in `EXERCISES.md`. Fill in the blanks, and paste output where asked.
+> "What confused me" is the most useful part: write anything you didn't follow,
+> even if it seems small, and ask about it.
 
-## Part A: Build the switch
+## Guide
 
-### A1. Why doesn't this work?
+Steps that confused me (step number + what):
 
-**Prediction:**
+Predictions I got wrong, and what was actually true:
 
-**Result:**
+## Exercise 1: Rebuild the switch, one port short
 
-```
-(sw eth1 / eth2 captures)
-```
+h3's neighbor entry for 10.1.0.1 while eth3 was left out:
 
-- Do frames from h1 reach sw?
-- Do they leave toward h2?
-- What is h1 sending?
+What confused me:
 
-**Why:**
+## Exercise 2: The view from the bystanders
 
-### A2. Turn sw into a switch
+**Prediction** (which frames h1 will see):
 
-**Commands I ran:**
+**Actual** (h1's capture):
 
 ```
+(paste)
 ```
 
-**Looking back at A1, what was actually missing:**
-
-## Part B: ARP
-
-### B1. The ARP cache
-
-**Before and after flush:**
+MAC table afterward:
 
 ```
+(paste)
 ```
 
-### B2. The first ping, frame by frame
+Why h1's MAC isn't in the table:
 
-**Prediction:**
-1. Frames h2 sees:
-2. Frames h3 sees, and why:
-3. Destination MAC of h1's first frame:
+What confused me:
 
-**Result:**
+## Exercise 3: Time the forgetting
 
-```
-(h2 capture)
-```
+`ageing_time` value for 20 seconds:
 
-```
-(h3 capture)
-```
+Default, in minutes:
 
-**Why I was right / wrong:**
+What confused me:
 
-**How h2 learned h1's MAC without asking:**
+## Exercise 4: A different stranger
 
-### B3. Neighbor states
+Number of pings flooded to h4:
 
-**States I observed, and what they mean:**
+What confused me:
 
-**Why an OS would "forget" a MAC address:**
-
-## Part C: MAC learning
-
-### C1. Read the MAC table
+## Exercise 5: Decode a frame by hand
 
 ```
-(bridge fdb output)
-```
-
-**What determines whether a MAC appears here:**
-
-### C2. Watch it learn live
-
-**Original ageing time:**
-
-**What I saw happen as entries aged out:**
-
-### C3. Unknown unicast flooding
-
-**Prediction (who receives the frames for 02:00:00:00:00:99?):**
-
-**Result:**
-
-**Why:**
-
-## Part D: Inside the frame
-
-### D1. Read the bytes
-
-```
-(tcpdump -xx output)
+(paste the hex lines)
 ```
 
 | Field | Bytes (hex) | Meaning |
 |---|---|---|
 | Destination MAC | | |
 | Source MAC | | |
-| EtherType (ARP frame) | | |
-| EtherType (ICMP frame) | | |
-| Source IP (ICMP frame) | | |
-| Destination IP (ICMP frame) | | |
+| EtherType | | |
+| Sender IP | | |
 
-### D2. MTU
+How the four bytes become 10.1.0.4:
 
-**eth1 MTU:**
+What confused me:
 
-**Why a lab tool might choose a bigger default:**
+## Exercise 6: Diagnose the mystery setups
 
-## Part E: Break it
+| Setup | Case (11A–11C) | The line of output that gave it away | Command that undoes it |
+|---|---|---|---|
+| 1 | | | |
+| 2 | | | |
+| 3 | | | |
 
-### E1. Duplicate IP
+What confused me:
 
-**Prediction:**
+## Exercise 7: One box, two switches
 
-**Result:**
+| From | To | Prediction | Result |
+|---|---|---|---|
+| h1 | h2 | | |
+| h1 | h3 | | |
+| h3 | h4 | | |
 
-**What `arping -D` told me:**
+Did h3 see h1's ARP question?
 
-### E2. Duplicate MAC
+MACs in `br1`'s table:
 
-**Prediction:**
+What confused me:
 
-**What happened to the FDB entry:**
-
-**Effect on traffic meant for h2:**
-
-### E3. Unplug a port
-
-**What h3 could still reach:**
-
-**FDB after ageing:**
-
-### Preview: loops
-
-**My on-paper reasoning about two switches joined by two cables:**
-
-## Teach it back
-
-Explain the B2 frame sequence as if teaching someone who has never heard of ARP:
-
-## Done-when self-check
-
-**Encapsulation of an HTTP request, application down to Ethernet (draw or list the layers):**
-
-**Why a switch floods unknown-unicast frames:**
-
-## Questions / things to revisit
+## Questions to ask

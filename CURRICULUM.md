@@ -102,9 +102,10 @@ L3 problems will look like magic.
 **Key concepts:** encapsulation, MAC address, broadcast domain, collision domain
 (historical), MAC address table, ARP request/reply, ARP cache, MTU.
 
-**Lab 01: Ethernet & ARP** (`labs/01-ethernet-arp/`). Four hosts and a box you turn
-into a switch (a Linux bridge). Watch ARP happen, read the switch's MAC table, trigger
-unknown-unicast flooding, and see what duplicate IPs and duplicate MACs do.
+**Lab 01: Build a Switch** (`labs/01-ethernet-arp/`). Four hosts and a box you turn into a
+switch (a Linux bridge). See why switches exist, watch one learn, flood and forget, read a
+frame byte by byte, put names to the layers, and diagnose duplicate IPs, duplicate MACs and
+detached ports. The exercises split it into two switches: your first broadcast domains.
 
 **Done when**
 - [ ] You can draw the encapsulation of an HTTP request from application down to Ethernet.

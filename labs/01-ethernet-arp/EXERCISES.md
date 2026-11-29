@@ -1,249 +1,221 @@
 # Lab 01: Exercises
 
-Before you run a command, **write your prediction in `notes.md`**. Open the hints one at a time.
+**Do the guide first:** [Build a Switch](guide.md). These exercises practice the same skills
+with different hosts, and the last one adds an idea the guide doesn't cover. Keep the guide
+open next to this page. Its **cheat sheet** lists every command.
 
-Suggested reading first: the Ethernet, switching, and ARP videos from Jeremy's IT Lab
-(CCNA course, Days 5–9), or the matching sections on practicalnetworking.net.
+## How each exercise works
 
----
+- **Task:** what to do. Most exercises use only commands from the guide. Exercise 7 covers
+  something new, so it includes full instructions.
+- **Look back at:** the guide step that shows how.
+- **Success looks like:** how to tell you got it right.
+- **Check:** one question with exactly where to find the answer. Write it in `notes.md`.
 
-## Part A: Build the switch
+Stuck after looking back at the guide? Write what you typed and what you saw under
+"What confused me" in `notes.md`, then ask.
 
-### A1. Why doesn't this work?
-
-From h1, `ping 10.1.0.2`. It fails.
-
-Run a capture on **sw**'s `eth1` and on **sw**'s `eth2` while h1 pings. Answer these:
-- Do frames from h1 reach sw at all?
-- Do they leave sw toward h2?
-- What kind of packet is h1 sending? (It isn't ICMP.)
-
-<details><summary>Hint 1</summary>
-
-`docker exec -it clab-lab01-sw tcpdump -nn -e -i eth1`, and a second terminal for `eth2`.
-</details>
-
-<details><summary>Hint 2</summary>
-
-Having four cables plugged into a box doesn't make it forward anything. A normal Linux
-machine receives frames on an interface and handles them itself. It has no reason to copy
-them out of another port. What device *does* copy frames between ports?
-</details>
-
-### A2. Turn sw into a switch
-
-On Linux, a software switch is called a **bridge**. Create one on sw, attach all four
-ports to it, and get h1 → h2 ping working.
-
-<details><summary>Hint 1</summary>
-
-It's a new link of `type bridge`. Ports are attached by setting their `master`.
-`ip link help` and `ip link add help` list the syntax.
-</details>
-
-<details><summary>Hint 2</summary>
-
-```
-ip link add br0 type bridge
-ip link set br0 up
-```
-Now attach `eth1` to `br0`. Then do the same for `eth2`–`eth4`.
-</details>
-
-<details><summary>Hint 3</summary>
-
-`ip link set eth1 master br0`. Check your work with `bridge link show`: all four ports
-should be listed and in `forwarding` state.
-</details>
-
-Once ping works, ping every host from every other host. Then go back and re-read your
-answers from A1.
+**Reset between exercises** (guide step 11): `bridge fdb flush dev br0 dynamic` on sw, and
+`ip neigh flush dev eth1` on every host.
 
 ---
 
-## Part B: ARP, or how h1 learns h2's MAC address
+## Exercise 1: Rebuild the switch, one port short
 
-h1 knows h2's **IP** (you typed it). But an Ethernet frame needs a destination **MAC**.
-ARP is the protocol that bridges the two.
+**Task:** start a fresh lab, open your windows, and build the switch from memory, but attach
+only **eth1, eth2 and eth4**. Leave eth3 out on purpose.
 
-### B1. The ARP cache
+```bash
+containerlab destroy --cleanup
+containerlab deploy
+```
 
-On h1, run `ip neigh show dev eth1`. Then clear it with `ip neigh flush dev eth1`
-and check again.
+Then, before testing anything, predict: which hosts can h3 reach? Then check by pinging
+h1 from h3, and finally attach eth3 and ping again.
 
-### B2. The first ping, frame by frame
+**Look back at:** guide steps 3, 5 and 11C.
 
-Set up captures on **h2** (the target) and **h3** (a bystander). Leave h4 alone.
-Flush h1's ARP cache, then send exactly one ping: `ping -c 1 10.1.0.2`.
+**Success looks like:** `bridge link show` lists three ports, h3's ping fails with
+`100% packet loss`, and after you attach eth3, `bridge link show` lists four ports and the
+ping says `1 received`.
 
-**Predict first, in `notes.md`:**
-1. How many frames will h2 see, and what is each one?
-2. Which of those frames will h3 see? Why only those?
-3. What destination MAC address will h1's very first frame use?
-
-<details><summary>Hint 1</summary>
-
-Look at the `ff:ff:ff:ff:ff:ff` in the capture. What does a destination of "all ones" mean?
-</details>
-
-<details><summary>Hint 2</summary>
-
-The ARP request is "Who has 10.1.0.2? Tell 10.1.0.1". h1 has no idea which port h2 is on,
-or even that h2 exists, so it must ask everybody. The reply only needs to go back to one
-host. Did h1 learn anything from the reply? Check `ip neigh` again.
-</details>
-
-<details><summary>Hint 3</summary>
-
-Look at **h2's** ARP cache too, right after the ping. h2 learned h1's MAC without asking.
-Where did that information come from?
-</details>
-
-### B3. Neighbor states
-
-Run `ip neigh show dev eth1` on h1 every few seconds for about a minute after a ping. The
-state goes `REACHABLE` → `STALE`. Look up what those states mean (`man ip-neighbour`).
-Why would an operating system ever "forget" a MAC address?
+**Check:** while eth3 was left out, what did `ip neigh show dev eth1` on h3 say about
+10.1.0.1? *(The word after the address.)*
 
 ---
 
-## Part C: The switch's view, MAC learning
+## Exercise 2: The view from the bystanders
 
-### C1. Read the MAC table
+**Task:** this time h4 pings h3, and h1 and h2 are the bystanders.
 
-On sw, show the bridge's forwarding database (FDB), which is its MAC address table:
+1. Reset. Check that the MAC table is empty.
+2. Start captures on **h1** and **h2** (`tcpdump -nn -e -i eth1`).
+3. Before you run anything, write your prediction in `notes.md`: which frames will h1 see?
+4. From your computer: `docker exec clab-lab01-h4 ping -c 1 10.1.0.3`
+5. Check the MAC table.
 
-```
-bridge fdb show br br0 | grep -v permanent
-```
+**Look back at:** guide step 6.
 
-(The `permanent` entries are sw's own interface MACs. Ignore those.)
+**Success looks like:** h1 and h2 each see exactly one frame, the ARP question from
+`02:00:00:00:00:04` to `ff:ff:ff:ff:ff:ff`.
 
-Which MACs has it learned, and on which ports? What determines whether a host's MAC
-appears here?
-
-<details><summary>Hint</summary>
-
-A switch learns from the **source** MAC of frames it *receives*. Can you get h4's MAC to
-appear without h4 initiating anything? (What if someone pings h4?)
-</details>
-
-### C2. Watch it learn live
-
-On sw: `bridge monitor fdb`. In other terminals, ping between hosts. Then wait. Entries
-expire after the bridge's *ageing time*.
-
-Find the ageing time with `ip -d link show br0`. The unit is centiseconds. Set it to
-15 seconds so you can watch entries disappear:
-
-<details><summary>Hint</summary>
-
-`ip link set br0 type bridge ageing_time 1500`
-</details>
-
-### C3. Unknown unicast flooding
-
-What does a switch do with a frame addressed to a MAC it has **never seen**?
-
-Make one. On h1, add a fake ARP entry for an IP and MAC that don't exist, then ping it:
-
-```
-ip neigh add 10.1.0.99 lladdr 02:00:00:00:00:99 dev eth1
-ping 10.1.0.99
-```
-
-**Predict:** who receives those ping frames? Then capture on h2, h3, and h4 and check.
-
-<details><summary>Hint</summary>
-
-The switch looks up `02:00:00:00:00:99` in its FDB and doesn't find it. Its options are
-to drop the frame, or to send it everywhere and hope. It sends it everywhere (except
-the port the frame came in on), and keeps doing so because nobody ever replies from
-that MAC. In a large network, this is a real performance and security problem.
-
-Clean up afterward: `ip neigh del 10.1.0.99 dev eth1`.
-</details>
+**Check:** which two MACs are in the table afterward, and on which ports? Why isn't h1's MAC
+there, even though h1's capture saw a frame? *(Rule 1 in guide step 6: what does the switch
+learn from?)*
 
 ---
 
-## Part D: Inside the frame
+## Exercise 3: Time the forgetting
 
-### D1. Read the bytes
+**Task:** set the ageing time to **20 seconds**, watch with `bridge monitor fdb` (from your
+computer, with `-it`), send one ping from h2 to h3, and time how long the entries last.
+Put the default back afterward.
 
-Capture a single ARP request and a single ICMP echo request with hex output:
+**Look back at:** guide step 7.
 
-```
-tcpdump -nn -e -xx -c 2 -i eth1 'arp or icmp'
-```
+**Success looks like:** two lines appear as the switch learns h2 and h3, then about 20
+seconds later, two `Deleted … stale` lines.
 
-Using the raw hex, find these by hand:
-- Destination MAC (bytes 0–5)
-- Source MAC (bytes 6–11)
-- EtherType (bytes 12–13). What value means ARP, and what value means IPv4?
-- In the ICMP frame, where does the IP header start, and where are the source and destination IPs?
-
-Then confirm in Wireshark. This is the *encapsulation* from the curriculum: Ethernet carries
-IP, and IP carries ICMP.
-
-<details><summary>Hint</summary>
-
-ARP is `0x0806`. IPv4 is `0x0800`. The IP header starts right after the 14-byte Ethernet
-header. The source and destination IPs are the last 8 bytes of a basic 20-byte IP header.
-</details>
-
-### D2. MTU
-
-What MTU does `eth1` have? (`ip link show eth1`.) Look up what MTU means. containerlab's
-default is larger than the 1500 bytes you'll see on most real Ethernet networks. Why might
-a lab tool pick a bigger default?
+**Check:** what number did you give `ageing_time` for 20 seconds, and what's the default in
+minutes? *(The unit is hundredths of a second.)*
 
 ---
 
-## Part E: Break it
+## Exercise 4: A different stranger
 
-Restore each change before moving to the next one.
+**Task:** repeat guide step 8 from **h2**, using the made-up neighbor `10.1.0.77` at
+`02:00:00:00:00:77`. Watch from **h4** (from your computer:
+`docker exec -it clab-lab01-h4 tcpdump -nn -e -i eth1`). Clean up afterward.
 
-### E1. Duplicate IP
+**Look back at:** guide step 8.
 
-Change h4's address to `10.1.0.2`, the same as h2:
+**Success looks like:** h4's capture shows ICMP echo requests addressed to
+`02:00:00:00:00:77`, and `bridge fdb show br br0 dynamic` has no `…:77` entry.
+
+**Check:** how many of the pings were flooded to h4? All of them, or just the first?
+*(Count the lines in h4's capture.)*
+
+---
+
+## Exercise 5: Decode a frame by hand
+
+**Task:** reset, then capture **one** frame on h3 with bytes (`tcpdump -nn -e -xx -c 1 -i eth1`)
+while h4 pings h3. Fill in the table in `notes.md` from the hex alone, before reading
+tcpdump's description line.
+
+**Look back at:** guide step 9, and its "Reading hexadecimal in 30 seconds" box.
+
+**Success looks like:** your table says the destination is `ff:ff:ff:ff:ff:ff`, the source is
+`02:00:00:00:00:04`, the EtherType is `0806` (ARP), and the sender's IP is 10.1.0.4.
+
+**Check:** the sender's IP appears as four bytes on the line starting `0x0010`. Which four,
+and how do they turn into 10.1.0.4? *(The last two groups on that line.)*
+
+---
+
+## Exercise 6: Diagnose the mystery setups
+
+Each setup is broken in one of the ways from guide step 11, but it doesn't say which.
+Reset, run the setup, test, and use the guide's **symptom table** (end of step 11) to work
+out the case. **Undo each one before the next.**
+
+**Setup 1**
 ```
-ip addr del 10.1.0.4/24 dev eth1 && ip addr add 10.1.0.2/24 dev eth1
+sw ~ ip link set eth2 nomaster
+h2 ~ ping -c 2 -W 1 10.1.0.1
 ```
-From h1, flush ARP and ping 10.1.0.2 a few times, flushing in between. What do you see in
-the capture? Which host does h1 end up talking to, and is it consistent?
 
-<details><summary>Hint</summary>
+**Setup 2**
+```
+h3 ~ ip link set eth1 address 02:00:00:00:00:01
+h1 ~ ping -c 1 10.1.0.2
+h3 ~ ping -c 1 10.1.0.4
+sw ~ bridge fdb show br br0 dynamic
+```
 
-Two ARP replies come back for one request. h1 keeps whichever one it believes. Now try
-`arping -D -I eth1 10.1.0.2` from h3. `-D` is *duplicate address detection*.
-</details>
+**Setup 3**
+```
+h1 ~ ip addr del 10.1.0.1/24 dev eth1
+h1 ~ ip addr add 10.1.0.3/24 dev eth1
+h2 ~ ping -c 2 10.1.0.3
+```
 
-### E2. Duplicate MAC
+**Look back at:** guide step 11.
 
-Give h4 the same MAC as h2 (`02:00:00:00:00:02`). Run `bridge monitor fdb` on sw and
-have h2 and h4 both ping h1. What happens to the switch's table entry for that MAC?
-This is called **MAC flapping**. What would it do to traffic meant for h2?
+**Success looks like:** for each setup, you can name the case **and** the command whose
+output proved it.
 
-### E3. Unplug a port
+**Check:** for each setup, write the case letter (11A–11C), the one line of output that gave
+it away, and the command that undoes it.
 
-On sw: `ip link set eth3 nomaster`. What can h3 still reach? What does sw's FDB say about
-h3's MAC after the ageing time passes?
+---
 
-### Preview: what about loops?
+## Exercise 7: One box, two switches (new)
 
-What would happen if two switches were connected by two cables, given that switches
-flood broadcasts out every port? Think it through on paper. You'll build exactly this
-(and the protocol that prevents disaster, Spanning Tree) in Module 5.
+The guide never covered this, so here's the whole thing.
+
+A single machine can run **more than one bridge**. Each bridge is a separate switch, with its
+own ports and its own MAC table, and nothing connects one to the other. Split sw in two:
+h1 and h2 on `br0`, h3 and h4 on a new `br1`.
+
+```
+sw ~ ip link add br1 type bridge
+sw ~ ip link set br1 up
+sw ~ ip link set eth3 master br1
+sw ~ ip link set eth4 master br1
+```
+
+- The first two lines are guide step 5 again, with the name `br1`.
+- `master br1` moves eth3 and eth4 from `br0` to `br1`. A port can only belong to one
+  bridge at a time, so it leaves `br0` automatically.
+
+Now `bridge link show` lists eth1 and eth2 as `master br0`, and eth3 and eth4 as `master br1`.
+
+**Task:** before testing, predict which of these pings will work. Then test them:
+
+| From | To | Prediction | Result |
+|---|---|---|---|
+| h1 | h2 (10.1.0.2) | | |
+| h1 | h3 (10.1.0.3) | | |
+| h3 | h4 (10.1.0.4) | | |
+
+Then capture on h3 while h1 flushes its neighbor table and pings h2. Does h3 see h1's ARP
+question this time?
+
+**What's going on:** a broadcast is flooded out of every port *of the bridge it arrived on*,
+and no further. So h1's "who has…?" reaches h2, and never reaches h3 or h4. The set of
+machines a broadcast can reach is called a **broadcast domain**, and you just turned one
+broadcast domain into two. All four hosts still think they're on the same street
+(10.1.0.0/24), but h1 can no longer find h3's MAC, so h1 can't reach h3. Splitting one
+physical switch into several separate ones is exactly what **VLANs** do, in Module 5.
+
+**Success looks like:** h1 ↔ h2 and h3 ↔ h4 work, h1 → h3 fails, and h3's capture shows no
+ARP question from h1.
+
+**Check:** run `bridge fdb show br br1 dynamic`. Which MACs does `br1` know about? Is h1's
+there? *(Each bridge has its own table.)*
+
+**Undo it:**
+```
+sw ~ ip link set eth3 master br0
+sw ~ ip link set eth4 master br0
+sw ~ ip link del br1
+```
+
+(`ip link del` is the opposite of `ip link add`: it deletes an interface. A bridge you
+delete releases any ports still attached to it.)
 
 ---
 
 ## Done when
 
-From Module 1 in `CURRICULUM.md`. Answer these without notes:
+You can do each of these without the guide (the cheat sheet is fine):
 
-- [ ] You can draw the encapsulation of an HTTP request from the application down to Ethernet.
-- [ ] You can predict, and then confirm with tcpdump, the exact frames exchanged in a first ping between two hosts.
-- [ ] You can explain why a switch floods unknown-unicast frames.
+- [ ] Build a switch from a plain Linux box, and prove which ports belong to it
+- [ ] Predict which hosts see each frame of a first ping, then confirm it
+- [ ] Make the switch forget, and explain why switches forget at all
+- [ ] Decode the Ethernet header of a frame from its bytes
+- [ ] Name the broken case (11A–11C) from its symptoms
+- [ ] Explain what a broadcast domain is, using your two-bridge setup
 
-**Write your explanation** of the B2 frame sequence in `notes.md` as if teaching someone
-else. Then `containerlab destroy --cleanup`.
+When you're done: `containerlab destroy --cleanup`, then on to Module 2.

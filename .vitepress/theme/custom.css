@@ -265,3 +265,134 @@
     max-width: 1440px !important;
   }
 }
+
+/* ---------- teaching devices (Lab 01 on) ---------- */
+/* Predict-then-reveal: the question is visible, the answer is one click away. */
+.vp-doc details.predict { margin: 1.2rem 0; border: 1px dashed var(--g-accent); border-radius: 8px; background: color-mix(in srgb, var(--g-accent) 6%, var(--g-surface)); }
+.vp-doc details.predict > summary { cursor: pointer; padding: 0.75rem 1rem; font-weight: 600; color: var(--g-ink); list-style: none; }
+.vp-doc details.predict > summary::-webkit-details-marker { display: none; }
+.vp-doc details.predict > summary::before { content: "Predict first · "; font-family: var(--vp-font-family-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--g-accent); }
+.vp-doc details.predict > summary::after { content: " (click to reveal)"; font-weight: 400; font-size: 0.85rem; color: var(--g-muted); }
+.vp-doc details.predict[open] > summary::after { content: ""; }
+.vp-doc details.predict > :not(summary) { margin: 0; padding: 0 1rem 0.9rem; }
+.vp-doc details.predict p + p { margin-top: 0.6rem; }
+/* Analogy limits and misconceptions */
+.vp-doc .aside.limit { border-left-color: var(--g-l4); background: var(--g-surface); }
+.vp-doc .aside.limit > strong:first-child { color: var(--g-l4); }
+.vp-doc .aside.myth { border-left-color: var(--g-l3); }
+.vp-doc .aside.myth > strong:first-child { color: var(--g-l3); }
+/* Checkpoints: a good place to stop */
+.vp-doc .checkpoint { margin: 2rem 0; padding: 1rem 1.1rem; border-radius: 10px; border: 1.5px solid var(--g-ok); background: var(--g-ok-soft); display: flex; flex-direction: column; gap: 0.5rem; }
+.vp-doc .checkpoint > strong:first-child { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--g-ok); }
+.vp-doc .checkpoint p { margin: 0; }
+.vp-doc .checkpoint .cmd-line { background: var(--g-surface); }
+/* Recap at the top of a guide */
+.vp-doc .recap { margin: 1.2rem 0; padding: 0.9rem 1.1rem; border-radius: 10px; background: var(--g-term); }
+.vp-doc .recap ul { margin: 0.4rem 0 0; }
+/* An extra layer colour for applications (HTTP etc.) */
+.vp-doc .layer.l7 { background: color-mix(in srgb, var(--g-accent) 10%, var(--g-surface)); border: 1.5px solid var(--g-accent); color: var(--g-accent); flex: 1 1 140px; }
+.vp-doc .layer.l4t { background: var(--g-l4-soft); border: 1.5px solid var(--g-l4); color: var(--g-l4); flex: 1 1 200px; }
+/* Self-check answers */
+.vp-doc details.answer { margin: 0.4rem 0 1rem; }
+.vp-doc details.answer > summary { cursor: pointer; color: var(--g-accent); font-size: 0.92rem; }
+.vp-doc details.answer > p { margin: 0.4rem 0 0; }
+/* Switch simulator */
+.vp-doc .sim-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 760px) { .vp-doc .sim-grid { grid-template-columns: 1fr; } }
+.vp-doc .sim-svg svg { width: 100%; height: auto; display: block; color: var(--g-ink); font-family: var(--vp-font-family-base); }
+.vp-doc .sim-svg .wire { stroke: var(--g-line); stroke-width: 4; stroke-linecap: round; transition: stroke 0.25s; }
+.vp-doc .sim-svg .wire.in { stroke: var(--g-l2); stroke-width: 6; }
+.vp-doc .sim-svg .wire.out { stroke: var(--g-accent); stroke-width: 6; }
+.vp-doc .sim-svg .host { fill: var(--g-bg); stroke: var(--g-line); stroke-width: 1.5; transition: fill 0.25s; }
+.vp-doc .sim-svg .host.accept { fill: var(--g-ok-soft); stroke: var(--g-ok); }
+.vp-doc .sim-svg .host.ignore { fill: var(--g-l3-soft); stroke: var(--g-l3); }
+.vp-doc .sim-svg .host.sender { fill: var(--g-l2-soft); stroke: var(--g-l2); }
+.vp-doc .sim-svg .swbox { fill: var(--g-term); stroke: var(--g-mgmt); stroke-width: 1.5; }
+.vp-doc .sim-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.88rem; max-height: 14rem; overflow-y: auto; }
+.vp-doc .sim-log li { margin: 0; padding: 0.35rem 0.5rem; border-radius: 6px; background: var(--g-bg); }
+.vp-doc .sim-log li:first-child { background: var(--g-l2-soft); }
+.vp-doc .tool .sim-table td, .vp-doc .tool .sim-table th { padding: 0.35rem 0.6rem; font-size: 0.85rem; }
+.vp-doc .tool .sim-table tr.fresh td { background: var(--g-l2-soft); }
+.vp-doc .tool button.go { font-size: 0.9rem; padding: 0.4rem 1rem; border-radius: 6px; border: 0; background: var(--g-accent); color: var(--g-surface); cursor: pointer; font-weight: 600; }
+.vp-doc .tool button.plain { font-size: 0.85rem; padding: 0.35rem 0.8rem; border-radius: 6px; border: 1px solid var(--g-line); background: var(--g-bg); color: var(--g-ink); cursor: pointer; }
+.vp-doc .tool button:focus-visible { outline: 2px solid var(--g-accent); outline-offset: 2px; }
+.vp-doc .tool .check { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; font-weight: 400; }
+
+/* Part openers and closers: what this part is for, and what to take away from it */
+.vp-doc .part-goals { margin: 0.6rem 0 1.4rem; padding: 0.8rem 1.1rem; border-radius: 10px; background: var(--g-term); }
+.vp-doc .part-goals > strong:first-child, .vp-doc .takeaways > strong:first-child { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.vp-doc .part-goals > strong:first-child { color: var(--g-muted); }
+.vp-doc .part-goals ul, .vp-doc .takeaways ul { margin: 0.4rem 0 0; }
+.vp-doc .takeaways { margin: 2rem 0 1rem; padding: 0.9rem 1.1rem; border-radius: 10px; border: 1.5px solid var(--g-accent); background: color-mix(in srgb, var(--g-accent) 6%, var(--g-surface)); }
+.vp-doc .takeaways > strong:first-child { color: var(--g-accent); }
+
+/* ---------- terminal windows (added by theme/terminals.js) ----------
+   Commands you type and the output they print sit in dark terminal windows, in both
+   site themes. The title bar names the machine in its own colour, which stays the same
+   across the whole guide. Inside, the highlight colours use their dark-background values. */
+.vp-doc .term,
+.vp-doc .anno pre,
+.vp-doc .kv pre {
+  --g-ink: #e6edf3; --g-muted: #8b949e; --g-term: #161b22; --g-line: #30363d; --g-accent: #79a8ff;
+  --g-l2: #45c4b9; --g-l2-soft: #12302e; --g-l3: #f0a948; --g-l3-soft: #33260f;
+  --g-l4: #ab96f2; --g-l4-soft: #261f3d; --g-bad: #ff7b6b; --g-bad-soft: #3a1915;
+  --g-ok: #5cc27a; --g-ok-soft: #13301c;
+}
+/* Machine colours: 0 = your computer, 1–4 = h1–h4, 5 = sw (others get one by name) */
+.vp-doc [data-c="0"] { --node: #9aa5b1; }
+.vp-doc [data-c="1"] { --node: #58a6ff; }
+.vp-doc [data-c="2"] { --node: #56d364; }
+.vp-doc [data-c="3"] { --node: #e3b341; }
+.vp-doc [data-c="4"] { --node: #f778ba; }
+.vp-doc [data-c="5"] { --node: #bc8cff; }
+
+.vp-doc .term { border-radius: 8px; overflow: hidden; background: #0d1117; border: 1px solid #30363d; border-top: 3px solid var(--node, #30363d); }
+.vp-doc .term-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; padding: 0.3rem 0.6rem; background: #161b22; border-bottom: 1px solid #30363d; font-family: var(--vp-font-family-base); }
+.vp-doc .term-dots { display: inline-flex; gap: 5px; }
+.vp-doc .term-dots i { width: 9px; height: 9px; border-radius: 50%; background: #484f58; display: block; }
+.vp-doc .term-node { font-family: var(--vp-font-family-mono); font-size: 0.8rem; font-weight: 700; color: #0d1117; background: var(--node, #8b949e); padding: 0.05rem 0.5rem; border-radius: 4px; }
+.vp-doc .term-copy { margin-left: auto; font-size: 0.75rem; color: #c9d1d9; background: transparent; border: 1px solid #30363d; border-radius: 5px; padding: 0.1rem 0.55rem; cursor: pointer; }
+.vp-doc .term-copy:hover { border-color: #8b949e; color: #ffffff; }
+.vp-doc .term-copy:focus-visible { outline: 2px solid #79a8ff; outline-offset: 2px; }
+.vp-doc .term .cmd-line { background: transparent; border-radius: 0; color: #e6edf3; padding: 0.65rem 0.85rem; margin: 0; }
+.vp-doc .term .cmd-line .pr, .vp-doc .anno[data-c] pre .pr { color: var(--node, #8b949e); font-weight: 600; }
+
+/* Annotated output: the header becomes the terminal's title bar, the output its screen. */
+.vp-doc .anno { border-top: 3px solid var(--node, var(--g-line)); }
+.vp-doc .anno > .cmd { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; background: #161b22; color: #c9d1d9; border-bottom: 1px solid #30363d; }
+.vp-doc .anno > .cmd b { color: #ffffff; }
+.vp-doc .anno > .cmd code { background: #30363d; color: #e6edf3; }
+.vp-doc .anno pre { background: #0d1117; color: #e6edf3; }
+.vp-doc .kv pre { background: #0d1117; color: #e6edf3; }
+.vp-doc .kv pre .pr { color: #8b949e; }
+/* Inside a terminal window, a box-within-a-box would look odd: let multi-command
+   items stack as separate small terminals with a little space between them. */
+.vp-doc .cmd-item > .term + .term { margin-top: 0; }
+.vp-doc .checkpoint .term, .vp-doc .conv .term { margin: 0.2rem 0; }
+/* "Window 2 (h1)"-style instructions above a command: readable, not a whisper. */
+.vp-doc .cmd-item .where { font-size: 0.88rem; font-weight: 600; color: var(--vp-c-text-1); }
+/* "Where am I" mini-map, next to a terminal: beside it when the content column is wide,
+   above it when narrow. It's drawn in the page's own colours, outside the terminal. */
+.vp-doc .term-wrap { container-type: inline-size; }
+.vp-doc .term-row { display: flex; flex-direction: column-reverse; gap: 0.5rem; }
+@container (min-width: 760px) {
+  .vp-doc .term-row { flex-direction: row; align-items: flex-start; gap: 0.75rem; }
+  .vp-doc .term-row > .term { flex: 1 1 auto; min-width: 0; }
+  .vp-doc .term-row > .term-where { flex: none; justify-content: center; }
+}
+.vp-doc .term-where { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.35rem 0.6rem; border: 1px solid var(--g-line); border-radius: 8px; background: var(--g-surface); align-self: flex-start; }
+.vp-doc .term-where figcaption { font-size: 0.75rem; color: var(--g-muted); white-space: nowrap; }
+.vp-doc .term-where figcaption b { color: var(--g-ink); font-family: var(--vp-font-family-mono); }
+.vp-doc .term-map { height: 70px; width: auto; display: block; }
+.vp-doc .term-map .tm-link { stroke: var(--g-mgmt); stroke-width: 1.6; }
+.vp-doc .term-map .tm-divider { stroke: var(--g-line); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.vp-doc .term-map .tm-node circle, .vp-doc .term-map .tm-node rect { fill: var(--g-bg); stroke: var(--g-mgmt); stroke-width: 1.2; }
+.vp-doc .term-map .tm-node.pc rect { stroke-dasharray: 3 2; }
+.vp-doc .term-map .tm-node text { font: 600 8.5px var(--vp-font-family-mono); fill: var(--g-muted); }
+.vp-doc .term-map .tm-node.on circle, .vp-doc .term-map .tm-node.on rect { fill: var(--node); stroke: var(--g-ink); stroke-width: 1.4; }
+.vp-doc .term-map .tm-node.on text { fill: #0d1117; }
+/* The highlighted machine's lab details, under "You are here" */
+.vp-doc .term-where .term-addr { font-family: var(--vp-font-family-mono); font-size: 0.72rem; color: var(--g-ink); white-space: nowrap; }
+/* Every card the same width, so terminals next to them all end at the same edge. */
+@container (min-width: 760px) { .vp-doc .term-row > .term-where { width: 15rem; } }
+.vp-doc .term-where .term-addr { white-space: normal; text-align: center; }
