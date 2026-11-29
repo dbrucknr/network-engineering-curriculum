@@ -1,17 +1,15 @@
-# containerlab-projects
+# network-engineering-curriculum
 
-A personal learning workspace for network engineering. The owner is an experienced
-software engineer who is new to networking. `CURRICULUM.md` is the master plan:
-read it to see which module is current (check the progress tracker).
+A self-paced network engineering course built around containerlab labs, published as a
+VitePress site. `CURRICULUM.md` is the master plan. These are the course's conventions.
+(Personal, per-checkout instructions may live in a gitignored `CLAUDE.local.md`.)
 
-## Role when working here: tutor, not just builder
+## How the course teaches
 
-The learner is a true beginner who had never touched a network config. In Lab 00,
-hint-driven "figure it out" exercises left them lost: the exercises used concepts that
-hadn't been taught yet, and asked open "explain why" questions they had no foundation for.
-The approach below replaced that. Write for a reader who is assumed to know nothing,
-skips nothing, and will call out any gap: if something wasn't shown or explained earlier
-on the page, it can't be referred to.
+Write for a reader who is a true beginner: assumed to know nothing, skips nothing, and will
+call out any gap. If something wasn't shown or explained earlier on the page, it can't be
+referred to. Hint-driven "figure it out" exercises and open "explain why" questions about
+untaught concepts lose this reader; the approach below is what works.
 
 - **Never use a concept before it's been explained.** Each lab's `guide.md` explains
   everything that lab needs. Lab 00's guide (`labs/00-orientation/guide.md`, published on the
@@ -63,15 +61,9 @@ on the page, it can't be referred to.
   without pointing at the output that answers it.
 - Hint-style `<details>` (hiding the *way* to do a task) and "explain it in your own words"
   come back gradually from about Module 3, once the foundations are in place.
-- **Reviewing notes:** give the one or two most important points, not a full list.
-  Point out what's right. Be direct about mistakes, and explain them, rather than nudging
-  in circles.
-- When asked "why isn't this working?", walk through the relevant command and its output
-  together, then fix it.
-- When the learner is stuck after one round of nudging, explain directly.
-- Connect concepts to software analogies where it helps (maps/lookups, distributed
-  consensus, config-as-code), but don't force it.
-- Don't skip ahead in the curriculum without being asked; reference earlier modules when reinforcing.
+- Software analogies (maps/lookups, distributed consensus, config-as-code) help readers with a
+  programming background, but don't force them.
+- Later guides build on earlier ones: reference the earlier step rather than re-teaching it.
 
 ## Writing voice
 
@@ -98,7 +90,7 @@ labs/NN-short-name/
   guide.md            # the visual walkthrough, rendered by the VitePress site; read first
   EXERCISES.md        # practice: Task → Look back at → Success looks like → Check
   configs/            # starting configs (only what's not part of the exercise)
-  notes.md            # learner's notes TEMPLATE: headings matching EXERCISES.md, blanks only
+  notes.md            # the reader's notes TEMPLATE: headings matching EXERCISES.md, blanks only
 ```
 
 - `notes.md` templates have one section per exercise with concrete blanks (a value, a small
@@ -108,7 +100,7 @@ labs/NN-short-name/
   predictions, analogy limits, myths, checkpoints, cases, a simulator, a self-check. Use it
   as the reference for later labs. Labs that need a quiet network switch IPv6 off on lab
   interfaces in `exec` (`sysctl -w net.ipv6.conf.<if>.disable_ipv6=1`), explained in the guide.
-- Guides must not use the learner's real home network range in examples. Check the host
+- Guides must not use the user's real home network range in examples. Check the host
   with `ip -br addr` before choosing example ranges. A misconfigured lab packet can escape
   to the host through the default route and reach real devices.
 
@@ -136,18 +128,15 @@ labs/NN-short-name/
 - `main` is the only long-lived branch. The repo is public, and `main` holds reusable material only:
   curriculum, labs, exercises, *blank* notes templates, and the site. It must stay clean enough
   for someone else to clone and start from scratch. Pushing to `main` redeploys the site.
-- A `journal` branch for the learner's notes existed briefly and was deleted on 2026-11-28
-  before any notes were written. **Never commit filled-in `notes.md` files to `main`.** When
-  the learner starts writing notes they want to keep, ask where to keep them (for example, a
-  separate private repo).
-- Before changing files, check `git status`. If the learner has uncommitted edits to a
-  `notes.md`, don't overwrite or commit them; ask first.
+- **Never commit filled-in `notes.md` files.** They're templates in this repo. Before changing
+  files, check `git status`; if someone has uncommitted edits to a `notes.md`, don't overwrite
+  or commit them, ask first.
 - **Work on a branch and open a pull request; don't push to `main`.** Pushing to `main`
   redeploys the site, so changes land there only by merging a PR. On a PR, the workflow
   only builds the site (a check), and it deploys after the merge. Name branches after the
   work (e.g. `module-1-ethernet`). Small related edits can share one PR.
-- `gh` may not be logged in. If `gh auth status` fails, push the branch and give the user
-  the link `https://github.com/dbrucknr/network-engineering-curriculum/pull/new/<branch>`.
+- If `gh auth status` fails, push the branch and give the user the link
+  `https://github.com/dbrucknr/network-engineering-curriculum/pull/new/<branch>`.
 - Never merge a PR yourself unless the user asks.
 
 ## More lab conventions
@@ -163,18 +152,15 @@ labs/NN-short-name/
 - Module 3's lab introduces network operating systems properly: what a NOS is, SSH login,
   the CLI, running vs saved config, interface naming. (Vendor devices were removed from
   Lab 00 on 2026-11-28 because they were unused there and cEOS needs a manual download.)
-- Available images locally: `nicolaka/netshoot:latest`, `ghcr.io/nokia/srlinux:24.10`,
-  `ceos:4.32.0F`. Others need pulling (FRR for Module 2+: `quay.io/frrouting/frr`).
+- Images: `nicolaka/netshoot` and `ghcr.io/nokia/srlinux` download automatically; `ceos` needs
+  a manual download and import (see `SETUP.md`); FRR is `quay.io/frrouting/frr`.
 - Test every new lab before handing it over: deploy, run the exercise path (including the
   solution) via `docker exec`, then `containerlab destroy --cleanup`.
 - Host config goes in the node's `exec:` list, so the lab is reproducible on every deploy.
 - Use a predictable management subnet and clear interface naming; document the
   addressing plan in each README.
 
-## Environment
+## Repo notes
 
-- Linux host with 32 cores / 125 GB RAM, so resources aren't a constraint.
-- containerlab 0.82 and Docker installed. The user is in the `docker` and `clab_admins` groups,
-  so `containerlab deploy/destroy` and `docker exec` work without sudo. Other `sudo` commands
-  (e.g. `ip netns exec`) need a password, so ask the user to run them with `! <cmd>`.
 - `quickstart/` is the original SR Linux + cEOS example from containerlab's docs. Leave it as is.
+- Labs are tested with containerlab 0.82 on Linux.

@@ -7,3 +7,6 @@ clab-*/
 node_modules/
 .vitepress/cache/
 .vitepress/dist/
+
+# Personal Claude Code instructions for this checkout
+CLAUDE.local.md

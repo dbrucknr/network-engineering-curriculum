@@ -12,6 +12,7 @@ export default defineConfig({
   srcExclude: [
     "README.md", // the GitHub landing page; index.md is the site's home page
     "CLAUDE.md",
+    "CLAUDE.local.md", // personal and gitignored; never part of the site
     "**/notes.md", // the learner's personal notes stay out of the site
     "quickstart/**",
     "node_modules/**",
