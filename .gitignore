@@ -10,3 +10,6 @@ node_modules/
 
 # Personal Claude Code instructions for this checkout
 CLAUDE.local.md
+# Packet captures copied out of a lab (they can hold your own traffic)
+*.pcap
+*.pcapng

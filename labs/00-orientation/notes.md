@@ -92,4 +92,14 @@ The line missing compared with guide step 8:
 
 What confused me:
 
+## Exercise 8: Keep a capture
+
+The command you used to save the capture on h1:
+
+The command you used to copy the file to your computer:
+
+The reply's row number, and the row it answers:
+
+What confused me:
+
 ## Questions to ask

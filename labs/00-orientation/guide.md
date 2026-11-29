@@ -92,10 +92,10 @@ topology:
   nodes:
     <span class="m ac">h1</span><span class="n">2</span>:
       kind: <span class="m ac">linux</span><span class="n">3</span>
-      image: <span class="dim">nicolaka/netshoot:latest</span><span class="n">4</span>
+      image: <span class="dim">nicolaka/netshoot:v0.17</span><span class="n">4</span>
     <span class="m ac">h2</span>:
       kind: linux
-      image: <span class="dim">nicolaka/netshoot:latest</span>
+      image: <span class="dim">nicolaka/netshoot:v0.17</span>
 <span></span>
   links:
     - endpoints: [<span class="m ac">"h1:eth1", "h2:eth1"</span>]<span class="n">5</span></pre>
@@ -103,7 +103,7 @@ topology:
 <li><span>1</span><span><strong>The lab's name.</strong> It becomes part of every container's name in a moment.</span></li>
 <li><span>2</span><span><strong>A node's name.</strong> The lab author picked <code>h1</code>. It's just a label: rename it <code>alice</code> here and every command in this guide would say <code>alice</code> instead.</span></li>
 <li><span>3</span><span><strong>What kind of machine it is.</strong> <code>linux</code> means a plain Linux computer.</span></li>
-<li class="ignore"><span>4</span><span><span class="tag-ignore">ignore for now</span>Which software package the container starts from. <code>netshoot</code> is Linux with a big set of network tools already installed.</span></li>
+<li class="ignore"><span>4</span><span><span class="tag-ignore">ignore for now</span>Which software package the container starts from. <code>netshoot</code> is Linux with a big set of network tools already installed, and <code>v0.17</code> is its version. Naming an exact version means everyone gets the same tools, and the same output as this guide.</span></li>
 <li><span>5</span><span><strong>A cable.</strong> It joins h1's interface <code>eth1</code> to h2's interface <code>eth1</code>. (An <em>interface</em> is a network connection point on a machine, explained in step 3.)</span></li>
 </ol>
 </div>
@@ -126,7 +126,7 @@ topology:
 <div class="cmd">output of <b>containerlab deploy</b> (the table at the end, trimmed)</div>
 <pre>│ <span class="m ac">Name</span><span class="n">1</span>            │ <span class="m ac">Kind/Image</span><span class="n">2</span>                  │ <span class="m ac">State</span><span class="n">3</span>   │ <span class="m ac">IPv4/6 Address</span><span class="n">4</span>    │
 │ clab-lab00-h1   │ linux                       │ running │ 172.20.20.2       │
-│ clab-lab00-h2   │ linux                       │ running │ 172.20.20.2       │</pre>
+│ clab-lab00-h2   │ linux                       │ running │ 172.20.20.3       │</pre>
 <ol class="callouts">
 <li><span>1</span><span><strong>Container name.</strong> containerlab names each container <code>clab-</code> + the lab name + <code>-</code> + the node name. So lab <code>lab00</code> + node <code>h1</code> = <code>clab-lab00-h1</code>. You'll type these names often.</span></li>
 <li><span>2</span><span><strong>Kind</strong>, copied from the topology file: <code>linux</code> for both.</span></li>
@@ -999,6 +999,118 @@ listening on eth1, link-type EN10MB (Ethernet), snapshot length 262144 bytes</di
 <p>Real envelopes are sealed, and headers aren't. Any device that handles a frame can read as deep into it as it likes. The layers are about which part each device <em>needs</em> to read, and Lab 01 shows a device that reads only the outermost one.</p>
 </div>
 
+#### Keep a capture: save it to a file and open it in Wireshark {#s11-pcap}
+
+<div class="col">
+<p>A tcpdump window is gone the moment you close it, and so is everything it printed. To keep a capture, look at it later or show it to someone else, save the frames to a file instead. The standard format for that is a <strong>pcap</strong> file ("packet capture," ending in <code>.pcap</code>). It stores every byte of every frame, so nothing is lost the way it is when tcpdump prints one summary line per frame.</p>
+<p>The tool for reading pcap files comfortably is <strong>Wireshark</strong>: a free desktop program, installed on your own computer, that shows each frame layer by layer and lets you click into any field. It's what most network engineers reach for when tcpdump's one-liners aren't enough.</p>
+</div>
+<div class="cmds">
+<div class="title">Commands in this part of the step</div>
+<div class="cmd-item">
+<span class="where">In your h2 window: start this first and leave it running</span>
+<div class="cmd-line"><span class="pr">h2 ~ </span>tcpdump -nn -i eth1 -w /tmp/ping.pcap arp or icmp</div>
+<dl class="parts">
+<dt>-w /tmp/ping.pcap</dt><dd>"Write": save the frames to this file instead of printing them. <code>/tmp</code> is a folder for temporary files inside h2.</dd>
+<dt>arp or icmp</dt><dd>A <strong>filter</strong>: keep only ARP frames and ping (ICMP) frames. Without it, the file also fills up with background chatter you don't need here.</dd>
+</dl>
+<p class="why">With <code>-w</code>, tcpdump prints nothing per frame. The file is filling up quietly.</p>
+</div>
+<div class="cmd-item">
+<span class="where">In your h1 window: the same as before</span>
+<div class="cmd-line"><span class="pr">h1 ~ </span>ip neigh flush dev eth1; ping -c 1 192.168.0.2</div>
+</div>
+<div class="cmd-item">
+<span class="where">Back in your h2 window: press <kbd>Ctrl</kbd>+<kbd>C</kbd> to stop the capture, then read the file back</span>
+<div class="cmd-line"><span class="pr">h2 ~ </span>tcpdump -nn -e -r /tmp/ping.pcap</div>
+<dl class="parts">
+<dt>-r /tmp/ping.pcap</dt><dd>"Read": show the frames from this file instead of from an interface. The other flags mean what they did above.</dd>
+</dl>
+<p class="why"><b>Why:</b> a quick check that the file really holds what you expect, before you copy it anywhere.</p>
+</div>
+</div>
+<div class="anno">
+<div class="cmd">what appears in your h2 window (real output)</div>
+<pre><span class="pr">h2 ~ </span>tcpdump -nn -i eth1 -w /tmp/ping.pcap arp or icmp
+<span class="dim">tcpdump: listening on eth1, link-type EN10MB (Ethernet), snapshot length 262144 bytes</span>
+^C<span class="m ok">4 packets captured</span><span class="n">1</span>
+<span class="dim">4 packets received by filter
+0 packets dropped by kernel</span>
+<span></span>
+<span class="pr">h2 ~ </span>tcpdump -nn -e -r /tmp/ping.pcap
+<span class="dim">reading from file /tmp/ping.pcap, link-type EN10MB (Ethernet), snapshot length 262144</span>
+<span class="dim">15:30:05.484374</span> aa:c1:ab:8f:76:1e &gt; ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 42: <span class="m l2">Request who-has 192.168.0.2 tell 192.168.0.1</span>, length 28<span class="n">2</span>
+<span class="dim">15:30:05.484381</span> aa:c1:ab:61:a8:c0 &gt; aa:c1:ab:8f:76:1e, ethertype ARP (0x0806), length 42: <span class="m l2">Reply 192.168.0.2 is-at aa:c1:ab:61:a8:c0</span>, length 28
+<span class="dim">15:30:05.484387</span> aa:c1:ab:8f:76:1e &gt; aa:c1:ab:61:a8:c0, ethertype IPv4 (0x0800), length 98: <span class="m l4">192.168.0.1 &gt; 192.168.0.2: ICMP echo request</span>, <span class="dim">id 26798, seq 1, length 64</span>
+<span class="dim">15:30:05.484400</span> aa:c1:ab:61:a8:c0 &gt; aa:c1:ab:8f:76:1e, ethertype IPv4 (0x0800), length 98: <span class="m l4">192.168.0.2 &gt; 192.168.0.1: ICMP echo reply</span>, <span class="dim">id 26798, seq 1, length 64</span></pre>
+<ol class="callouts">
+<li><span>1</span><span>The frame count, printed when you stop the capture. Four is the ARP question, the ARP answer, the ping and the reply. If you waited a while before pressing <kbd>Ctrl</kbd>+<kbd>C</kbd>, you may get six: the second ARP pair from the note above.</span></li>
+<li><span>2</span><span>The same four lines you watched live earlier, now read from the file. Your MAC addresses and times will differ.</span></li>
+<li class="ignore"><span>3</span><span><span class="tag-ignore">ignore for now</span>The dimmed start-up lines: "link-type EN10MB" means "Ethernet," and the snapshot length is how many bytes of each frame tcpdump keeps (all of them).</span></li>
+</ol>
+</div>
+<div class="col">
+<p>The file is still <em>inside h2</em>. Wireshark runs on your computer, so the file has to come out of the container first.</p>
+</div>
+<div class="cmds">
+<div class="title">Copy the file to your computer</div>
+<div class="cmd-item">
+<span class="where">On your computer (a terminal that isn't inside h1 or h2), from the folder you want the file in</span>
+<div class="cmd-line"><span class="pr">$ </span>docker cp clab-lab00-h2:/tmp/ping.pcap .</div>
+<dl class="parts">
+<dt>docker cp</dt><dd>"Copy" a file between a container and your computer. It works in either direction.</dd>
+<dt>clab-lab00-h2:/tmp/ping.pcap</dt><dd>From: the container's name, a colon, then the file's path inside it.</dd>
+<dt>.</dt><dd>To: "the folder I'm in right now." The copy keeps the name <code>ping.pcap</code>.</dd>
+</dl>
+<p class="why">It prints nothing when it works. <code>ls -l ping.pcap</code> shows the copy is there.</p>
+</div>
+</div>
+<div class="aside warn col">
+<strong>Copy it before you destroy the lab</strong>
+<p><code>containerlab destroy</code> deletes the containers, and everything inside them goes too, including <code>/tmp/ping.pcap</code>. If you destroy first, the capture is gone, and the only way to get it back is to deploy and capture again. Copy first, then destroy.</p>
+</div>
+<div class="col">
+<p><strong>Opening it in Wireshark.</strong> Install Wireshark on your computer if it isn't already there. On Ubuntu or Debian that's <code>sudo apt install wireshark</code>, and <a href="https://www.wireshark.org/download.html" target="_blank" rel="noopener">wireshark.org</a> has it for everything else. If the installer asks whether non-superusers should be able to capture packets, either answer is fine: you're only opening files. Then:</p>
+</div>
+<div class="cmds">
+<div class="title">Open the capture</div>
+<div class="cmd-item">
+<span class="where">On your computer, in the folder you copied the file to</span>
+<div class="cmd-line"><span class="pr">$ </span>wireshark ping.pcap</div>
+<p class="why">You can also start Wireshark from your app menu and use <b>File → Open</b>.</p>
+</div>
+</div>
+<div class="col">
+<p>Wireshark's window has three areas stacked on top of each other: a <strong>list</strong> with one row per frame, a <strong>details</strong> area for the row you click, and the frame's raw <strong>bytes</strong> at the bottom. The list for this file looks like this (output from <code>tshark</code>, Wireshark's text-only version, reading the same file):</p>
+</div>
+<div class="anno">
+<div class="cmd">the four rows of Wireshark's list (real output)</div>
+<pre><span class="dim">No.  Time     Source             Destination        Protocol Length</span> Info
+  1 <span class="dim">0.000000</span> aa:c1:ab:8f:76:1e  Broadcast          <span class="m l2">ARP</span>      <span class="dim">42</span>     Who has 192.168.0.2? Tell 192.168.0.1<span class="n">1</span>
+  2 <span class="dim">0.000007</span> aa:c1:ab:61:a8:c0  aa:c1:ab:8f:76:1e  <span class="m l2">ARP</span>      <span class="dim">42</span>     192.168.0.2 is at aa:c1:ab:61:a8:c0
+  3 <span class="dim">0.000013</span> 192.168.0.1        192.168.0.2        <span class="m l4">ICMP</span>     <span class="dim">98</span>     Echo (ping) request <span class="dim">id=0x68ae, …</span>
+  4 <span class="dim">0.000026</span> 192.168.0.2        192.168.0.1        <span class="m l4">ICMP</span>     <span class="dim">98</span>     Echo (ping) reply   <span class="dim">id=0x68ae, …</span> <span class="m ok">(request in 3)</span><span class="n">2</span></pre>
+<ol class="callouts">
+<li><span>1</span><span>Wireshark writes <code>ff:ff:ff:ff:ff:ff</code> as <strong>Broadcast</strong>. And for ARP rows it shows MAC addresses as Source and Destination, but for ping rows it shows IP addresses: it picks the most useful layer for each row.</span></li>
+<li><span>2</span><span>Wireshark matches each reply to its request for you: "this answers frame 3."</span></li>
+<li class="ignore"><span>3</span><span><span class="tag-ignore">ignore for now</span>Time (seconds since the first frame), Length (bytes), and the <code>id</code> details at the end (shortened to <code>…</code> here). Wireshark's colors and your own column widths will look a little different too.</span></li>
+</ol>
+</div>
+<div class="anno">
+<div class="cmd">click row 3: the top of the details area (real output)</div>
+<pre><span class="dim">Frame 3: Packet, 98 bytes on wire (784 bits), 98 bytes captured (784 bits)</span>
+<span class="m l2">Ethernet II, Src: aa:c1:ab:8f:76:1e, Dst: aa:c1:ab:61:a8:c0</span><span class="n">1</span>
+<span class="m l3">Internet Protocol Version 4, Src: 192.168.0.1, Dst: 192.168.0.2</span>
+<span class="m l4">Internet Control Message Protocol</span></pre>
+<ol class="callouts">
+<li><span>1</span><span>The same three envelopes as the diagram above, in the same order: the Ethernet frame, the IP packet inside it, and the ping (ICMP) inside that. Click the small arrow next to any of them to open it up and see every field.</span></li>
+</ol>
+</div>
+<div class="aside swe col">
+<strong>Software analogy</strong>
+<p>tcpdump's live view is like printing log lines to a terminal; a pcap file is like writing them to a log file. Wireshark is the log viewer that parses each entry into a structured, clickable tree.</p>
+</div>
+
 ### 12. Break it on purpose {#s12}
 
 <div class="col">
@@ -1269,6 +1381,8 @@ IP 192.168.0.1 &gt; 192.168.0.2: ICMP echo request, ...     <span class="pr"># r
 <tr><td>Whose MAC addresses have I learned?</td><td><code>ip neigh show dev eth1</code> · <code>ip neigh flush dev eth1</code></td><td>IP → <code>lladdr</code> MAC, state</td></tr>
 <tr><td>Is anyone else using my address?</td><td><code>arping -D -I eth1 -c 2 &lt;my address&gt;</code></td><td>Any reply = a duplicate</td></tr>
 <tr><td>What's actually on the cable?</td><td><code>tcpdump -nn -e -i eth1</code></td><td>MAC &gt; MAC, <code>ethertype</code>, then IP &gt; IP</td></tr>
+<tr><td>Save a capture to a file (in a node)</td><td><code>tcpdump -nn -i eth1 -w /tmp/x.pcap arp or icmp</code>, then read it with <code>tcpdump -nn -e -r /tmp/x.pcap</code></td><td>nothing per frame; <code>N packets captured</code> on <kbd>Ctrl</kbd>+<kbd>C</kbd></td></tr>
+<tr><td>Copy it out (on your computer, <em>before</em> destroying the lab)</td><td><code>docker cp clab-lab00-h2:/tmp/x.pcap .</code>, then <code>wireshark x.pcap</code></td><td>no output when it works</td></tr>
 </tbody>
 </table>
 </div>
@@ -1297,7 +1411,7 @@ Try to answer each one before opening it.
 
 <details class="answer"><summary>Answer</summary><p>Your computer is on the management network, not the lab cable. It has no route to 192.168.0.x, so it sends the ping out its own default route, toward your home router, and h1 never sees it.</p></details>
 
-#### You've finished the guide when you can, without looking:
+#### You've finished the guide when you can, without the walkthrough (the cheat sheet is fine):
 
 <ul class="checks">
 <li>start the lab and open a shell in h1</li>
