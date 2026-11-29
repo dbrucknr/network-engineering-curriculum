@@ -1,16 +1,18 @@
-# Lab 01: Ethernet, Switching & ARP
+# Lab 01: Build a Switch
 
-**Curriculum:** Module 1
-**Goal:** see exactly what happens on the wire when one computer talks to another on the
-same network: how frames are built, how a switch decides where to send them, and how
-an IP address gets turned into a MAC address.
+**Curriculum:** Module 1 (Network Models & Ethernet)
+**Goal:** understand what a switch does by building one: how it learns where machines are,
+what it does when it doesn't know, and what an Ethernet frame looks like inside.
+
+**Before you start:** finish (or at least read) Lab 00, and have Docker and containerlab
+installed. See [Set up your computer](../../SETUP.md).
 
 ## Topology
 
 ```
               ┌─────────────── sw ───────────────┐
-              │  eth1     eth2     eth3     eth4 │   ← a Linux box with 4 ports.
-              └───┬────────┬────────┬────────┬───┘     It is NOT a switch yet.
+              │  eth1     eth2     eth3     eth4 │   a plain Linux box with four ports.
+              └───┬────────┬────────┬────────┬───┘   Turning it into a switch is the lab.
                   │        │        │        │
                 eth1     eth1     eth1     eth1
                ┌──┴─┐   ┌──┴─┐   ┌──┴─┐   ┌──┴─┐
@@ -18,45 +20,41 @@ an IP address gets turned into a MAC address.
                └────┘   └────┘   └────┘   └────┘
 ```
 
+Each node also has `eth0` on the management network (172.20.20.0/24), as in Lab 00.
+
 ## Addressing plan
 
-| Host | Interface | MAC | IP |
-|---|---|---|---|
-| h1 | eth1 | 02:00:00:00:00:01 | 10.1.0.1/24 |
-| h2 | eth1 | 02:00:00:00:00:02 | 10.1.0.2/24 |
-| h3 | eth1 | 02:00:00:00:00:03 | 10.1.0.3/24 |
-| h4 | eth1 | 02:00:00:00:00:04 | 10.1.0.4/24 |
-| sw | eth1–eth4 | (random) | none: a switch doesn't need IPs to switch |
+| Node | Lab interface | MAC | IP | Management IP | Shell |
+|---|---|---|---|---|---|
+| h1 | eth1 | 02:00:00:00:00:01 | 10.1.0.1/24 | 172.20.20.2 | `docker exec -it clab-lab01-h1 zsh` |
+| h2 | eth1 | 02:00:00:00:00:02 | 10.1.0.2/24 | 172.20.20.3 | `docker exec -it clab-lab01-h2 zsh` |
+| h3 | eth1 | 02:00:00:00:00:03 | 10.1.0.3/24 | 172.20.20.4 | `docker exec -it clab-lab01-h3 zsh` |
+| h4 | eth1 | 02:00:00:00:00:04 | 10.1.0.4/24 | 172.20.20.5 | `docker exec -it clab-lab01-h4 zsh` |
+| sw | eth1–eth4 | (random) | none | 172.20.20.6 | `docker exec -it clab-lab01-sw zsh` |
 
-All hosts are on one network (10.1.0.0/24), which is also one *broadcast domain*.
+IPv6 is switched off on the lab interfaces, so captures only show what the guide discusses.
 
-## Deploy / destroy
+## Lifecycle
 
 ```bash
-containerlab deploy
-containerlab destroy --cleanup
+containerlab deploy               # from this folder
+containerlab destroy --cleanup    # stop it and remove everything it created
 ```
 
-Get a shell: `docker exec -it clab-lab01-h1 zsh` (or `-sw`, `-h2`, ...).
-You'll often want 3–4 terminals open at once: one per host you're watching.
+The switch you build lives only in memory. After a redeploy, rebuild it (guide step 5).
 
-## Things to know before you start
+## How to work through this lab
 
-- **Ignore `eth0`.** It's the management network that containerlab adds so you can reach
-  the nodes. All lab traffic is on `eth1` (hosts) and `eth1`–`eth4` (sw).
-  Use `ip neigh show dev eth1` to keep management entries out of the output.
-- **A useful tcpdump command** for this lab:
-  `tcpdump -nn -e -i eth1 'arp or icmp'`
-  `-e` prints MAC addresses, and the filter hides IPv6 background chatter. Try it once
-  *without* the filter too, so you know what that chatter looks like.
-- **Write your predictions down before you run anything.** For most exercises, write
-  what you expect to see in `notes.md`, then check. Being wrong and finding out why is
-  where most of the learning happens.
+| Order | File | What it is |
+|---|---|---|
+| 1 | [Guide: Build a Switch](guide.md) | **The walkthrough.** Start here. Read it on the [course site](https://dbrucknr.github.io/network-engineering-curriculum/labs/01-ethernet-arp/guide), where the diagrams and the switch simulator work. |
+| 2 | [Exercises](EXERCISES.md) | **Practice.** The same skills with different hosts, plus one new idea. Keep the guide open next to it. |
+| 3 | [`notes.md`](notes.md) | **Your notes.** Fill in the blanks as you do the exercises. |
 
-## Concepts covered
+## What you'll be able to do afterward
 
-Ethernet frame (dst MAC, src MAC, EtherType) · broadcast vs unicast · MAC learning ·
-the MAC address table (FDB) · flooding of unknown unicast · ARP request/reply · ARP cache ·
-MTU · duplicate IP / duplicate MAC symptoms
-
-Now open [EXERCISES.md](EXERCISES.md).
+- Explain why switches exist, and build one from a plain Linux machine
+- Predict which machines see which frames, and confirm it with tcpdump
+- Tell a switch's MAC table from a host's ARP table
+- Read an Ethernet frame's header from raw bytes, and explain layers 2 and 3
+- Recognize duplicate IPs, duplicate MACs and detached ports from their symptoms

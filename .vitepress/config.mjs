@@ -14,7 +14,6 @@ export default defineConfig({
     "CLAUDE.md",
     "**/notes.md", // the learner's personal notes stay out of the site
     "quickstart/**",
-    "labs/01-ethernet-arp/**", // not rebuilt in the guide format yet
     "node_modules/**",
   ],
   rewrites: {
@@ -27,7 +26,13 @@ export default defineConfig({
     nav: [
       { text: "Setup", link: "/SETUP" },
       { text: "Curriculum", link: "/CURRICULUM" },
-      { text: "Lab 00", link: "/labs/00-orientation/guide" },
+      {
+        text: "Labs",
+        items: [
+          { text: "Lab 00: Connect two Linux hosts", link: "/labs/00-orientation/guide" },
+          { text: "Lab 01: Build a switch", link: "/labs/01-ethernet-arp/guide" },
+        ],
+      },
     ],
     sidebar: [
       {
@@ -43,6 +48,14 @@ export default defineConfig({
           { text: "Overview", link: "/labs/00-orientation/" },
           { text: "Guide: Connect two Linux hosts", link: "/labs/00-orientation/guide" },
           { text: "Exercises", link: "/labs/00-orientation/EXERCISES" },
+        ],
+      },
+      {
+        text: "Lab 01: Ethernet & switching",
+        items: [
+          { text: "Overview", link: "/labs/01-ethernet-arp/" },
+          { text: "Guide: Build a switch", link: "/labs/01-ethernet-arp/guide" },
+          { text: "Exercises", link: "/labs/01-ethernet-arp/EXERCISES" },
         ],
       },
     ],

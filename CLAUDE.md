@@ -39,11 +39,30 @@ on the page, it can't be referred to.
   with new values and less hand-holding: Task → Look back at (guide step) → Success looks
   like → Check (one question that says where to look). Anything the guide didn't cover gets
   a full explanation inside the exercise.
+- **Problem first.** Introduce every device or mechanism by the problem it solves, and let the
+  reader feel the problem (ideally by running into it in the lab) before the solution arrives.
+  Each part of a guide should answer a question the previous part raised.
+- **Concrete before abstract.** Show the thing working (or failing) first, then name it.
+  Theory sections (e.g. the layer models) come after the reader has seen what they describe.
+- **Analogies come with their limits.** After an analogy, add a short "Where this comparison
+  breaks" line (`.aside.limit`) so it can't harden into a misconception.
+- **Predict, then reveal.** Before a revealing command, ask the reader to predict the result,
+  with the answer right there in a collapsed `<details class="predict">`. (These are fine from
+  Lab 01 on; they differ from open "explain why" questions because the answer is immediate.)
+- **Name misconceptions out loud** in a `.aside.myth` callout ("A switch doesn't need an IP
+  address to switch"), so the reader recognizes them when they meet them.
+- **Recap and self-check.** Open each guide with a short "From Lab NN you already know" recap
+  (3–5 lines, linked), and close with a few self-check questions with collapsed answers.
+- **Checkpoints.** Break long guides into parts, and between parts add a `.checkpoint` box: a
+  good place to stop, what state the lab is in, and the exact commands to resume later
+  (including anything lost on `containerlab destroy`).
+- **Illustrations show mechanisms.** Use many diagrams, but each must show something moving or
+  changing (a frame's path, a table filling up, where traffic really goes), not decoration.
 - Annotate output: say what to look at, and explicitly say what to ignore for now.
 - Questions must say *where to look*. Never ask an open "why do you think…" question
   without pointing at the output that answers it.
-- Hints-in-`<details>` and "explain it in your own words" come back gradually from about
-  Module 3, once the foundations are in place.
+- Hint-style `<details>` (hiding the *way* to do a task) and "explain it in your own words"
+  come back gradually from about Module 3, once the foundations are in place.
 - **Reviewing notes:** give the one or two most important points, not a full list.
   Point out what's right. Be direct about mistakes, and explain them, rather than nudging
   in circles.
@@ -53,6 +72,22 @@ on the page, it can't be referred to.
 - Connect concepts to software analogies where it helps (maps/lookups, distributed
   consensus, config-as-code), but don't force it.
 - Don't skip ahead in the curriculum without being asked; reference earlier modules when reinforcing.
+
+## Writing voice
+
+Modeled on howtocodeit.com's Rust guides, adapted for absolute beginners:
+
+- **Peer to peer.** Talk to the reader as "you", with contractions. Warm, direct, a little
+  playful. Never condescending, and never mock the reader or their mistakes.
+- **Light humor, aimed at the machines and the situation.** Switches that flood frames like
+  an anxious mail carrier, a ping that "works" while doing nothing useful, a cable that is a
+  pipe pretending to be a cable. Roughly one wry line every few paragraphs, and only where it
+  helps a point stick. No dark hyperbole, no insider industry jokes, no emoji.
+- **Rhythm:** explanatory paragraphs punctuated by a short verdict line ("That's the whole
+  trick." / "Nothing. Not a thing."). Rhetorical questions are fine when the next sentence
+  answers them.
+- **Precise under the jokes.** Humor never replaces the exact term, command or number.
+- **Gotchas as titled callouts** with a concrete consequence ("If you do X, Y happens").
 
 ## Lab conventions
 
@@ -69,10 +104,10 @@ labs/NN-short-name/
 - `notes.md` templates have one section per exercise with concrete blanks (a value, a small
   table, a "paste output here" block), a "What confused me" line in every section, and
   "Questions to ask" at the end. Never fill in answers.
-- **Lab 01 is still in the old hint-driven format** and is excluded from the site
-  (`srcExclude` in `.vitepress/config.mjs`). Before the learner starts it, give it a `guide.md`
-  and rewrite EXERCISES.md and notes.md to match Lab 00, test them, then remove it from
-  `srcExclude` and add it to the sidebar.
+- Lab 01 ("Build a Switch") follows the full approach above: recap, problem first,
+  predictions, analogy limits, myths, checkpoints, cases, a simulator, a self-check. Use it
+  as the reference for later labs. Labs that need a quiet network switch IPv6 off on lab
+  interfaces in `exec` (`sysctl -w net.ipv6.conf.<if>.disable_ipv6=1`), explained in the guide.
 - Guides must not use the learner's real home network range in examples. Check the host
   with `ip -br addr` before choosing example ranges. A misconfigured lab packet can escape
   to the host through the default route and reach real devices.

@@ -1,7 +1,6 @@
-# Lab 01: Ethernet, Switching & ARP
-# Four hosts cabled to one box ("sw"). The hosts are fully configured.
-# The switch is NOT: it's a plain Linux box with four ports and no bridge.
-# Turning it into a switch is your first exercise.
+# Lab 01: Build a switch
+# Four Linux hosts, each cabled to one box called "sw". The hosts come fully configured.
+# sw does not: it's a plain Linux machine with four ports. Turning it into a switch is the lab.
 name: lab01
 
 topology:
@@ -10,33 +9,37 @@ topology:
     image: nicolaka/netshoot:latest
 
   nodes:
-    sw: {}   # four ports, no forwarding (yet)
+    sw:
+      exec:
+        # Switch IPv6 off on the lab ports (and on anything created later, like the bridge),
+        # so packet captures only show what the guide is talking about. IPv6 is Module 2.
+        - sysctl -w net.ipv6.conf.default.disable_ipv6=1
+        - sysctl -w net.ipv6.conf.eth1.disable_ipv6=1
+        - sysctl -w net.ipv6.conf.eth2.disable_ipv6=1
+        - sysctl -w net.ipv6.conf.eth3.disable_ipv6=1
+        - sysctl -w net.ipv6.conf.eth4.disable_ipv6=1
 
-    # Hosts get simple, readable MACs so captures are easy to follow.
-    # 02:... marks a "locally administered" MAC (not burned in by a vendor).
+    # Each host: IPv6 off on the lab cable, an easy-to-read MAC address, and an IP address.
+    # 02:... marks a "locally administered" MAC: one someone made up, not one from a factory.
     h1:
       exec:
-        - ip link set eth1 down
+        - sysctl -w net.ipv6.conf.eth1.disable_ipv6=1
         - ip link set eth1 address 02:00:00:00:00:01
-        - ip link set eth1 up
         - ip addr add 10.1.0.1/24 dev eth1
     h2:
       exec:
-        - ip link set eth1 down
+        - sysctl -w net.ipv6.conf.eth1.disable_ipv6=1
         - ip link set eth1 address 02:00:00:00:00:02
-        - ip link set eth1 up
         - ip addr add 10.1.0.2/24 dev eth1
     h3:
       exec:
-        - ip link set eth1 down
+        - sysctl -w net.ipv6.conf.eth1.disable_ipv6=1
         - ip link set eth1 address 02:00:00:00:00:03
-        - ip link set eth1 up
         - ip addr add 10.1.0.3/24 dev eth1
     h4:
       exec:
-        - ip link set eth1 down
+        - sysctl -w net.ipv6.conf.eth1.disable_ipv6=1
         - ip link set eth1 address 02:00:00:00:00:04
-        - ip link set eth1 up
         - ip addr add 10.1.0.4/24 dev eth1
 
   links:
