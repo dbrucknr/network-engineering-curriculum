@@ -98,7 +98,7 @@ labs/NN-short-name/
 
 ## Git
 
-- There is one branch, `main`. The repo is public, and `main` holds reusable material only:
+- `main` is the only long-lived branch. The repo is public, and `main` holds reusable material only:
   curriculum, labs, exercises, *blank* notes templates, and the site. It must stay clean enough
   for someone else to clone and start from scratch. Pushing to `main` redeploys the site.
 - A `journal` branch for the learner's notes existed briefly and was deleted on 2026-11-28
@@ -107,7 +107,13 @@ labs/NN-short-name/
   separate private repo).
 - Before changing files, check `git status`. If the learner has uncommitted edits to a
   `notes.md`, don't overwrite or commit them; ask first.
-- Make changes directly on `main` (or a short-lived worktree of it), commit, and push.
+- **Work on a branch and open a pull request; don't push to `main`.** Pushing to `main`
+  redeploys the site, so changes land there only by merging a PR. On a PR, the workflow
+  only builds the site (a check), and it deploys after the merge. Name branches after the
+  work (e.g. `module-1-ethernet`). Small related edits can share one PR.
+- `gh` may not be logged in. If `gh auth status` fails, push the branch and give the user
+  the link `https://github.com/dbrucknr/network-engineering-curriculum/pull/new/<branch>`.
+- Never merge a PR yourself unless the user asks.
 
 ## More lab conventions
 
