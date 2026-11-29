@@ -134,12 +134,29 @@ function decorateCommands(root) {
     bar.className = "term-bar"
     bar.append(dots())
     if (node) bar.append(badge(node))
-    const map = currentMap()
-    if (node && map && map.nodes[node.id]) bar.append(miniMap(map, node.id, node.label))
     const hasCommand = commandText(el).trim().length > 0
     if (hasCommand) bar.append(copyButton(el))
-    el.replaceWith(wrap)
-    wrap.append(bar, el)
+    wrap.append(bar)
+    // "Where am I": beside the terminal on wide columns, above it on narrow ones (CSS).
+    const map = currentMap()
+    if (node && map && map.nodes[node.id]) {
+      const row = document.createElement("div")
+      row.className = "term-row"
+      row.dataset.c = String(colourIndex(node.id))
+      const where = document.createElement("figure")
+      where.className = "term-where"
+      const cap = document.createElement("figcaption")
+      cap.innerHTML = `You are here: <b>${node.label}</b>`
+      where.append(miniMap(map, node.id, node.label), cap)
+      const outer = document.createElement("div")
+      outer.className = "term-wrap"
+      el.replaceWith(outer)
+      outer.append(row)
+      row.append(wrap, where)
+    } else {
+      el.replaceWith(wrap)
+    }
+    wrap.append(el)
   }
 }
 
@@ -158,8 +175,6 @@ function decorateOutputs(root) {
     if (head) {
       if (node) head.prepend(badge(node))
       head.prepend(dots())
-      const map = currentMap()
-      if (node && map && map.nodes[node.id]) head.append(miniMap(map, node.id, node.label))
     }
   }
 }

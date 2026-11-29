@@ -141,7 +141,9 @@ labs/NN-short-name/
   several windows gets no badge, so mark the sections inside it with "── window N: … ──" lines.
 - **"Where am I" mini-maps.** If a lab folder has a `map.json` (positions for each node, the
   links, an optional `divider` x for the lab's edge, and a `computer` node for the reader's own
-  machine), every terminal in that lab's guide shows a small map with its machine lit up. Use
+  machine), every command terminal in that lab's guide gets a small map with its machine lit up and a
+  "You are here" caption: beside the terminal when the content column is at least 760px wide,
+  above it when narrower. Output blocks don't get maps (the command just above has one). Use
   the same layout as the guide's topology diagram. `labs/01-ethernet-arp/map.json` is the model.
 - Inside HTML blocks: **no blank lines** (markdown-it ends the block and the rest renders as
   Markdown). Inside `<pre>`, write an empty line as `<span></span>`. Keep headings as Markdown
