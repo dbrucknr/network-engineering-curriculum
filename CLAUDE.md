@@ -114,9 +114,14 @@ labs/NN-short-name/
 - Two-digit module prefix matching CURRICULUM.md (labs/01-ethernet-arp, labs/02-subnets, ...).
 - Prefer the lightest image that teaches the concept: Linux/netshoot hosts and FRR routers
   for fundamentals; SR Linux / cEOS for switching, DC fabrics, and automation.
-- Lab 00 is Linux-only (h1, h2). Vendor devices were removed from it on 2026-11-28 (cEOS needs
-  a manual Arista download, and they were unused). Module 5's lab introduces them properly:
-  what a network OS is, SSH login, vendor CLIs and interface naming.
+- **Vendor-neutral curriculum, Arista cEOS as the worked example.** Write concepts in generic
+  terms; don't frame the course as Arista-focused. Modules 0–2 are Linux-only (Module 2's router
+  is a Linux box with forwarding on). From Module 3, routers and switches are cEOS: teach the
+  concept first, then show it on EOS, and note where other vendors differ when it matters.
+  FRR (Modules 4, 7) and SR Linux (Module 8) appear only as short comparisons.
+- Module 3's lab introduces network operating systems properly: what a NOS is, SSH login,
+  the CLI, running vs saved config, interface naming. (Vendor devices were removed from
+  Lab 00 on 2026-11-28 because they were unused there and cEOS needs a manual download.)
 - Available images locally: `nicolaka/netshoot:latest`, `ghcr.io/nokia/srlinux:24.10`,
   `ceos:4.32.0F`. Others need pulling (FRR for Module 2+: `quay.io/frrouting/frr`).
 - Test every new lab before handing it over: deploy, run the exercise path (including the

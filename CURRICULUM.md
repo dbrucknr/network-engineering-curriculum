@@ -126,8 +126,8 @@ unknown-unicast flooding, and see what duplicate IPs and duplicate MACs do.
 
 **Key concepts:** CIDR, subnet mask, default gateway, VLSM, summarization, RFC 1918, IPv6 /64.
 
-**Lab 02: Two subnets and a router.** Two LANs joined by one router (FRR). Address
-everything by hand, set default gateways, and make cross-subnet pings work. Then break
+**Lab 02: Two subnets and a router.** Two LANs joined by one router: a plain Linux machine
+with packet forwarding switched on. Address everything by hand, set default gateways, and make cross-subnet pings work. Then break
 the masks and observe what happens.
 
 **Done when**
@@ -143,6 +143,8 @@ the masks and observe what happens.
 that follow are just automated ways to fill in the routing table.
 
 **Objectives**
+- Meet a network operating system: log in over SSH, find your way around its command line,
+  and tell the running configuration from the saved one.
 - Explain longest-prefix match and how a router chooses among routes.
 - Configure static routes and default routes.
 - Explain administrative distance and metrics.
@@ -152,8 +154,9 @@ that follow are just automated ways to fill in the routing table.
 **Key concepts:** RIB vs FIB, next hop, connected/static/dynamic routes, TTL, ICMP,
 recursive lookup, floating static routes.
 
-**Lab 03: Three-router chain and triangle.** Pure static routing across 3–4 FRR routers.
-Then introduce a loop on purpose and watch TTL expire in a packet capture.
+**Lab 03: Three-router chain and triangle.** Pure static routing across 3–4 routers
+running a network OS (cEOS in the labs). Then introduce a loop on purpose and watch TTL
+expire in a packet capture.
 
 **Done when**
 - [ ] Given a routing table and a destination IP, you can name the next hop instantly.
@@ -177,7 +180,8 @@ It's your first distributed protocol, and the parallel to distributed systems is
 **Key concepts:** link-state vs distance-vector, LSDB, LSA types, DR/BDR, areas,
 area 0, router ID, passive interfaces, ECMP.
 
-**Lab 04: OSPF square/mesh.** 4–5 FRR routers. Bring up OSPF, verify neighbors and the
+**Lab 04: OSPF square/mesh.** 4–5 routers (cEOS), plus one FRR router to show that two
+different implementations speak the same protocol. Bring up OSPF, verify neighbors and the
 LSDB, change costs to steer traffic, cut links, and time convergence. Then a second
 part: split into multiple areas.
 
@@ -194,18 +198,19 @@ part: split into multiple areas.
 including in data centers and the cloud.
 
 **Objectives**
-- Meet network operating systems (Nokia SR Linux, Arista cEOS): log in over SSH, find your
-  way around a vendor CLI, and map each vendor's interface names (`ethernet-1/1`, `Ethernet1`).
 - Segment networks with VLANs; configure access and trunk (802.1Q) ports.
 - Route between VLANs (router-on-a-stick and SVIs/L3 switch).
 - Explain why L2 loops are catastrophic and how Spanning Tree prevents them.
 - Bundle links with LACP for bandwidth and redundancy.
+- Pair two switches so a host can connect to both at once (multi-chassis link aggregation,
+  called MLAG or vPC depending on the vendor).
 
 **Key concepts:** VLAN tagging, native VLAN, trunk, inter-VLAN routing, STP/RSTP root
-election and port roles, broadcast storms, LAG/LACP.
+election and port roles, broadcast storms, LAG/LACP, multi-chassis LAG.
 
-**Lab 05: Campus switching.** Switches (SR Linux / cEOS) with hosts in several VLANs,
-trunks between switches, inter-VLAN routing, a redundant link with STP, and a LACP bundle.
+**Lab 05: Campus switching.** Switches (cEOS) with hosts in several VLANs, trunks between
+switches, inter-VLAN routing, a redundant link with STP, a LACP bundle, and a switch pair
+with multi-chassis LAG.
 
 **Done when**
 - [ ] You can explain exactly what bytes a VLAN tag adds and where.
@@ -278,8 +283,10 @@ prevent) a route leak.
 **Key concepts:** east-west traffic, ECMP, unnumbered interfaces, VTEP, VNI, EVPN route
 types 2 and 5, anycast gateway, multi-tenancy (VRFs).
 
-**Lab 08: 2-spine / 4-leaf fabric.** SR Linux and/or cEOS. Underlay first, then an
-EVPN/VXLAN overlay with hosts in the same L2 segment across different leaves.
+**Lab 08: 2-spine / 4-leaf fabric.** cEOS switches. Underlay first, then an EVPN/VXLAN
+overlay with hosts in the same L2 segment across different leaves. Finish by swapping one
+leaf for a second vendor's OS (SR Linux) to see that the standards interoperate and where
+the configuration differs.
 
 **Done when**
 - [ ] You can draw a VXLAN packet's full encapsulation.
@@ -294,9 +301,11 @@ EVPN/VXLAN overlay with hosts in the same L2 segment across different leaves.
 manage networks as code.
 
 **Objectives**
-- Understand data models (YANG) and management APIs (NETCONF, gNMI, REST).
-- Automate configuration with Ansible and/or Nornir (Python).
-- Template configs (Jinja2) from a source of truth (YAML or a tool like NetBox).
+- Understand data models (YANG, OpenConfig) and management APIs (NETCONF, gNMI, and vendor
+  JSON APIs such as EOS eAPI).
+- Automate configuration with Python (Nornir) and Ansible.
+- Template configs (Jinja2) from a source of truth (YAML, a tool like NetBox, or a design
+  generator like Arista AVD).
 - Collect streaming telemetry (gNMI → time-series DB → dashboard).
 - Validate changes before deployment (pre/post checks, CI pipelines for network changes).
 
@@ -335,18 +344,24 @@ choices, and a runbook for three failure scenarios.
 | **Cloud networking** | Cloud/platform roles | AWS/Azure VPCs, transit gateways, hybrid VPN/BGP to on-prem, Kubernetes networking (CNI) |
 | **Network security** | Security-leaning roles | Firewalls, IPsec/WireGuard VPNs, segmentation, 802.1X |
 | **Service provider** | ISP/carrier roles | MPLS, segment routing, L3VPN, IS-IS |
-| **Certification** | Getting hired | CCNA (aligns with Modules 1–6), then JNCIA, or vendor DC certs |
+| **Certification** | Getting hired | CCNA (aligns with Modules 1–6), then a vendor track such as [Arista ACE](https://www.arista.com/en/support/training/ace-certification) or Juniper JNCIA |
 
 ---
 
 ## Lab platforms
 
+The concepts in this curriculum are vendor-neutral. The labs still need *some* real network
+operating system, so from Module 3 on they use **Arista cEOS** as the worked example: it's
+free for lab use, runs as a lightweight container, uses the industry-standard command-line
+style (very close to Cisco's), and has a strong API for the automation modules. Where another
+vendor does something differently in a way that matters, the guide says so.
+
 | Image | Use for | Notes |
 |---|---|---|
-| Linux (`alpine`, `nicolaka/netshoot`) | Hosts, servers, packet tools | netshoot comes with tcpdump, curl, dig, iperf, etc. |
-| FRRouting (`frrouting/frr`) | Routers in Modules 2–4, 6–7 | Free, lightweight, Cisco-like CLI (`vtysh`) |
-| Nokia SR Linux (`ghcr.io/nokia/srlinux`) | Switching, DC fabrics, automation (Module 5+) | Downloads automatically. Model-driven, excellent gNMI support |
-| Arista cEOS (`ceos`) | Switching, DC fabrics (Module 5+) | Manual download, free Arista account ([setup](SETUP.md#arista-ceos-manual-needed-from-module-5)). Industry-standard EOS CLI |
+| Linux (`nicolaka/netshoot`) | Hosts everywhere; the whole of Modules 0–2, including Module 2's router | netshoot comes with tcpdump, curl, dig, iperf, etc. Downloads automatically |
+| Arista cEOS (`ceos`) | The example network OS: routers and switches from Module 3 on | Manual download, free Arista account ([setup](SETUP.md#arista-ceos-manual-needed-from-module-3)) |
+| FRRouting (`quay.io/frrouting/frr`) | A second routing implementation for comparison (Modules 4, 7) | Free, lightweight, Cisco-like CLI (`vtysh`). Downloads automatically |
+| Nokia SR Linux (`ghcr.io/nokia/srlinux`) | A second vendor's OS for comparison (Module 8) | Downloads automatically. Model-driven, excellent gNMI support |
 
 ---
 
@@ -359,4 +374,6 @@ choices, and a runbook for three failure scenarios.
 - **FRRouting docs**: docs.frrouting.org
 - **ipSpace.net** (Ivan Pepelnjak): in-depth articles on routing, DC design, and automation
 - *Network Programmability and Automation* (O'Reilly, 2nd ed.): for Module 9
+- **Arista EOS user manual**: arista.com/en/um-eos, the reference for every command used in the labs
+- **Arista Validated Designs (AVD)**: avd.arista.com, data-center fabrics generated from YAML (Module 9)
 - **Nokia SR Linux learn site**: learn.srlinux.dev, free DC/EVPN/automation tutorials built on containerlab

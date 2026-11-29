@@ -10,7 +10,7 @@ downloads.
   - On **macOS**, see [containerlab on macOS](https://containerlab.dev/macos/).
   - On **Windows**, see [containerlab on Windows](https://containerlab.dev/windows/) (it runs
     inside WSL).
-- **Memory:** 4 GB of RAM is plenty for the early labs. From Module 5 on, labs use network
+- **Memory:** 4 GB of RAM is plenty for the early labs. From Module 3 on, labs use network
   devices that need 8 GB or more.
 - **An account with `sudo` rights,** for the one-time installs below.
 
@@ -56,14 +56,15 @@ An **image** is the starting package a container is built from. Lab 00 uses just
 automatically the first time you deploy. **For Lab 00, there's nothing to do here.**
 
 Later labs add **network devices**: machines whose job is to pass other machines' traffic
-along. Two of them come from vendors, and you'll need them from Module 5 on:
+along. The labs use Arista cEOS as their main example from Module 3 on, plus Nokia SR Linux
+for one comparison in Module 8:
 
 | Image | Vendor | How you get it |
 |---|---|---|
 | `ghcr.io/nokia/srlinux` | Nokia SR Linux | Downloaded automatically on first deploy |
 | `ceos` | Arista cEOS | **Manual download.** See below |
 
-### Arista cEOS (manual, needed from Module 5)
+### Arista cEOS (manual, needed from Module 3)
 
 Arista only offers cEOS to registered users, so containerlab can't download it for you.
 
@@ -82,7 +83,7 @@ Arista only offers cEOS to registered users, so containerlab can't download it f
 
 containerlab's [cEOS page](https://containerlab.dev/manual/kinds/ceos/) has more detail.
 
-You can skip this until you reach Module 5. Modules 0–4 don't use cEOS.
+You can skip this until you reach Module 3. Modules 0–2 don't use cEOS.
 
 ## 3. Get this course
 

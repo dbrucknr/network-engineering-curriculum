@@ -253,7 +253,7 @@ topology:
 <div class="cmd-line"><span class="pr">$ </span>ssh root@clab-lab00-h1
 ssh: connect to host clab-lab00-h1 port 22: Connection refused</div>
 <p><code>docker exec</code> doesn't use the network at all. It asks Docker to start a program inside the container directly. That's why it needs no password, works on any container, and still works when the container's network settings are broken, which will happen in step 12.</p>
-<p>Machines you manage over a network do run an SSH server. That includes the network devices you'll meet from Module 5 on, because SSH is how engineers manage real network equipment. On real equipment there's no Docker, so SSH is how you'll reach almost everything: servers and network devices alike.</p>
+<p>Machines you manage over a network do run an SSH server. That includes the network devices you'll meet from Module 3 on, because SSH is how engineers manage real network equipment. On real equipment there's no Docker, so SSH is how you'll reach almost everything: servers and network devices alike.</p>
 </div>
 
 ## Part 2: Look around

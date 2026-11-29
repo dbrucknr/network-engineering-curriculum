@@ -21,8 +21,8 @@ following step-by-step guides that show every command with its real output.
 | Linux (or a Linux VM) | Where the labs run. macOS and Windows work through a VM or WSL. | [macOS](https://containerlab.dev/macos/) · [Windows](https://containerlab.dev/windows/) |
 | [Docker](https://docs.docker.com/engine/install/) | Runs the containers each lab is built from | [Install Docker Engine](https://docs.docker.com/engine/install/) |
 | [containerlab](https://containerlab.dev) | Builds a network of containers from a topology file | [Install containerlab](https://containerlab.dev/install/) |
-| 4 GB RAM (8 GB+ from Module 5) | Later labs run memory-hungry network devices | |
-| Arista cEOS image (from Module 5) | A network device used in later labs (free account needed) | [Download](https://www.arista.com/en/support/software-download) · [Import steps](SETUP.md#arista-ceos-manual-needed-from-module-5) |
+| 4 GB RAM (8 GB+ from Module 3) | Later labs run memory-hungry network devices | |
+| Arista cEOS image (from Module 3) | The network OS used as the example from Module 3 on (free account needed) | [Download](https://www.arista.com/en/support/software-download) · [Import steps](SETUP.md#arista-ceos-manual-needed-from-module-3) |
 
 [SETUP.md](SETUP.md) walks through all of it, including how to check each step worked.
 
