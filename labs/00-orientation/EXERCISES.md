@@ -6,8 +6,8 @@ the bottom lists every command.
 
 ## How each exercise works
 
-- **Task:** what to do. Most exercises use only commands from the guide. Exercises 2, 7
-  and 8 cover things the guide doesn't, so they include full instructions.
+- **Task:** what to do. Most exercises use only commands from the guide. Exercises 6
+  and 7 cover things the guide doesn't, so they include full instructions.
 - **Look back at:** the guide step that shows how.
 - **Success looks like:** how to tell you got it right.
 - **Check:** one question with exactly where to find the answer. Write it in `notes.md`.
@@ -27,7 +27,7 @@ containerlab deploy
 ```
 
 - `destroy` stops and removes the lab's containers, and `deploy` builds them again.
-- `--cleanup` also deletes containerlab's working folder (exercise 8 explains it). For now,
+- `--cleanup` also deletes containerlab's working folder (exercise 7 explains it). For now,
   it means "start completely fresh."
 - Destroying the lab ends any shells you had open inside h1 or h2. Those windows drop back
   to your computer's `$` prompt. After `deploy`, open them again (guide step 2).
@@ -36,71 +36,13 @@ Then ping **h2** from your own computer, using its management address from the t
 
 **Look back at:** guide step 1.
 
-**Success looks like:** the table shows four nodes, all `running`, and the ping says `3 received`.
+**Success looks like:** the table shows two nodes, both `running`, and the ping says `3 received`.
 
 **Check:** what is h2's management IP? *(Last column, row `clab-lab00-h2`.)*
 
 ---
 
-## Exercise 2: Meet the vendor nodes
-
-The guide only used h1 and h2. The other two nodes are network devices from two
-vendors, Nokia (`srl`) and Arista (`ceos`), connected to each other by their own lab cable.
-They don't run Linux shells. Each has its own command language, but the ideas are the same.
-
-**Task, part A: SR Linux.**
-
-```bash
-ssh admin@clab-lab00-srl
-```
-
-- `ssh` opens a remote login. `admin` is the username, and `clab-lab00-srl` is the node.
-- Why SSH here, when the guide used `docker exec` for h1 and h2? These devices run an SSH
-  server and h1/h2 don't (guide step 2, "Why docker exec, and not SSH?"). SSH also lands you
-  straight in the device's own command language, which is what this exercise needs.
-  (`docker exec -it clab-lab00-srl sr_cli` gets you to the same place without SSH.)
-- The password is `NokiaSrl1!`. Nothing appears while you type it, which is normal.
-- If it says "connection refused," the device is still booting. Wait a minute and try again.
-
-Then run:
-
-```
-show interface brief
-```
-
-Find the row for `ethernet-1/1`. That's SR Linux's name for its lab cable interface. Type
-`quit` to leave.
-
-**Task, part B: cEOS.**
-
-```bash
-ssh admin@clab-lab00-ceos
-```
-
-The password is `admin`. Then run:
-
-```
-show interfaces status
-```
-
-Find the row for `Et1`. That's cEOS's name for its lab cable interface. Type `exit` to leave.
-
-Each vendor names the same idea differently:
-
-| Node | Name in `topology.clab.yml` | Name inside the device |
-|---|---|---|
-| h1, h2 (Linux) | `eth1` | `eth1` |
-| srl (Nokia) | `e1-1` | `ethernet-1/1` |
-| ceos (Arista) | `eth1` | `Ethernet1`, shown as `Et1` |
-
-**Success looks like:** you logged in to both devices and found the row for the lab interface.
-
-**Check:** is each one's lab interface up? *(SR Linux: the "Oper State" column says `up`.
-cEOS: the "Status" column says `connected`.)*
-
----
-
-## Exercise 3: Check the cable without entering any node
+## Exercise 2: Check the cable without entering any node
 
 **Task:** prove that h1's and h2's `eth1` are one cable, running everything from your
 own computer's terminal. Don't open a shell inside either node.
@@ -113,7 +55,7 @@ own computer's terminal. Don't open a shell inside either node.
 
 ---
 
-## Exercise 4: A new street
+## Exercise 3: A new street
 
 **Task:** connect h1 and h2 on a *different* private street, `10.10.0.0/24`, with h1 as house
 `.11` and h2 as house `.12`. Then ping in **both** directions.
@@ -136,12 +78,12 @@ when you gave h2 its address? *(Look for `proto kernel` and `dev eth1`.)*
 
 ---
 
-## Exercise 5: Watch it the other way round
+## Exercise 4: Watch it the other way round
 
 **Task:** capture on **h1**, while **h2** forgets h1's MAC and sends one ping to h1.
 
 **Look back at:** guide step 11. Swap h1 and h2 everywhere, and use the 10.10.0.x addresses
-from exercise 4.
+from exercise 3.
 
 Before you run it, fill in the **prediction** in `notes.md`: what will the first line's
 source MAC and destination MAC be? *(Hint: which machine asks the ARP question, and where
@@ -156,7 +98,7 @@ explains all three.
 
 ---
 
-## Exercise 6: Diagnose the mystery setups
+## Exercise 5: Diagnose the mystery setups
 
 Each setup below is broken in one of the ways from guide step 12, but it doesn't say which.
 For each one: reset both hosts, run the setup, try the ping, then use the guide's
@@ -199,16 +141,16 @@ that gave it away.
 h1 ~ ip addr del 10.10.0.11/24 dev eth0
 ```
 
-Then reset both hosts' `eth1` and redo Exercise 4's setup (h1 `10.10.0.11/24`, h2
-`10.10.0.12/24`, both on `eth1`). Exercise 7 starts from there.
+Then reset both hosts' `eth1` and redo Exercise 3's setup (h1 `10.10.0.11/24`, h2
+`10.10.0.12/24`, both on `eth1`). Exercise 6 starts from there.
 
 ---
 
-## Exercise 7: Unplug the cable (new)
+## Exercise 6: Unplug the cable (new)
 
 The guide didn't cover this, so here's the whole thing.
 
-**Starting state:** Exercise 4's setup, with h1 at `10.10.0.11/24` and h2 at `10.10.0.12/24`,
+**Starting state:** Exercise 3's setup, with h1 at `10.10.0.11/24` and h2 at `10.10.0.12/24`,
 both on `eth1`, and nothing on `eth0` but the management address. Check it with
 `ip -br addr` on both hosts before you start.
 
@@ -249,7 +191,7 @@ the angle brackets tells you the problem is at the *other* end? *(Inside `< >`.)
 
 ---
 
-## Exercise 8: What a restart forgets (new)
+## Exercise 7: What a restart forgets (new)
 
 The addresses you add with `ip addr add` live only in memory. Restart the lab and see:
 
@@ -266,10 +208,10 @@ rebuilt container starts with only what the topology file sets up, and Lab 00's 
 sets up no lab addresses. (Lab 01's topology adds addresses automatically, so you won't
 have to type them every time.)
 
-The vendor devices behave differently. Their settings survive a restart **if you saved
-them**: `save startup` on SR Linux, `write memory` on cEOS. containerlab keeps saved settings
-in the `clab-lab00/` folder next to the topology file. `containerlab destroy --cleanup`
-deletes that folder too, which is why `--cleanup` means "start completely fresh."
+containerlab also keeps a working folder, `clab-lab00/`, next to the topology file. It holds
+files containerlab generates for the lab (later labs keep saved device settings there too).
+`containerlab destroy --cleanup` deletes that folder as well, which is why `--cleanup` means
+"start completely fresh."
 
 **Check:** after the restart, run `ip route` on h1. Compare it with the routing table in
 guide step 8. Which line is missing? *(The one ending in `dev eth1`. It came with the

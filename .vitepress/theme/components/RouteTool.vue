@@ -5,7 +5,7 @@ import { esc, parse, inNet, bin, grp } from "../ip.js"
 
 const ROUTES = [
   { net: "192.168.0.1", len: 32, dev: "lo", shown: "192.168.0.1 (local)", why: "h1's own address" },
-  { net: "172.20.20.3", len: 32, dev: "lo", shown: "172.20.20.3 (local)", why: "h1's own management address" },
+  { net: "172.20.20.2", len: 32, dev: "lo", shown: "172.20.20.2 (local)", why: "h1's own management address" },
   { net: "127.0.0.0", len: 8, dev: "lo", shown: "127.0.0.0/8 (local)", why: "loopback range" },
   { net: "192.168.0.0", len: 24, dev: "eth1", shown: "192.168.0.0/24", why: "the lab street" },
   { net: "172.20.20.0", len: 24, dev: "eth0", shown: "172.20.20.0/24", why: "the management street" },

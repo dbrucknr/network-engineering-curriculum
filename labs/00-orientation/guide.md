@@ -86,34 +86,20 @@ topology:
     <span class="m ac">h2</span>:
       kind: linux
       image: <span class="dim">nicolaka/netshoot:latest</span>
-    <span class="m ac">srl</span><span class="n">5</span>:
-      kind: nokia_srlinux
-      image: <span class="dim">ghcr.io/nokia/srlinux:24.10</span>
-    <span class="m ac">ceos</span>:
-      kind: arista_ceos
-      image: <span class="dim">ceos:4.32.0F</span>
 <span></span>
   links:
-    - endpoints: [<span class="m ac">"h1:eth1", "h2:eth1"</span>]<span class="n">6</span>
-    - endpoints: ["srl:e1-1", "ceos:eth1"]</pre>
+    - endpoints: [<span class="m ac">"h1:eth1", "h2:eth1"</span>]<span class="n">5</span></pre>
 <ol class="callouts">
 <li><span>1</span><span><strong>The lab's name.</strong> It becomes part of every container's name in a moment.</span></li>
 <li><span>2</span><span><strong>A node's name.</strong> The lab author picked <code>h1</code>. It's just a label: rename it <code>alice</code> here and every command in this guide would say <code>alice</code> instead.</span></li>
 <li><span>3</span><span><strong>What kind of machine it is.</strong> <code>linux</code> means a plain Linux computer.</span></li>
 <li class="ignore"><span>4</span><span><span class="tag-ignore">ignore for now</span>Which software package the container starts from. <code>netshoot</code> is Linux with a big set of network tools already installed.</span></li>
-<li><span>5</span><span>Two more nodes, of different kinds. See the table below. This guide doesn't use them, and Exercise 2 introduces them.</span></li>
-<li><span>6</span><span><strong>A cable.</strong> It joins h1's interface <code>eth1</code> to h2's interface <code>eth1</code>. (An <em>interface</em> is a network connection point on a machine, explained in step 3.) The second line is a separate cable joining srl to ceos.</span></li>
+<li><span>5</span><span><strong>A cable.</strong> It joins h1's interface <code>eth1</code> to h2's interface <code>eth1</code>. (An <em>interface</em> is a network connection point on a machine, explained in step 3.)</span></li>
 </ol>
 </div>
-<div class="tbl">
-<table>
-<thead><tr><th>Node</th><th>Short for</th><th>What it is</th></tr></thead>
-<tbody>
-<tr><td><code>h1</code>, <code>h2</code></td><td>"host 1," "host 2"</td><td>Plain Linux computers. In networking, a <strong>host</strong> is any machine that sends and receives its own traffic: a laptop, a server, a phone. Numbering hosts h1, h2, h3… is a common convention in labs and textbooks.</td></tr>
-<tr><td><code>srl</code></td><td>Nokia <strong>SR Linux</strong></td><td>A <strong>network device</strong>: a machine whose job is to pass other machines' traffic along, rather than send its own. This is Nokia's software for one.</td></tr>
-<tr><td><code>ceos</code></td><td>Arista <strong>cEOS</strong> ("containerized EOS")</td><td>Another network device: Arista's software, packaged to run as a container.</td></tr>
-</tbody>
-</table>
+<div class="aside col">
+<strong>Why "h1" and "h2"?</strong>
+<p>They're short for "host 1" and "host 2." In networking, a <strong>host</strong> is any machine that sends and receives its own traffic: a laptop, a server, a phone. Numbering hosts h1, h2, h3… is a common convention in labs and textbooks.</p>
 </div>
 <div class="cmds">
 <div class="title">Commands in this step (continued)</div>
@@ -129,13 +115,11 @@ topology:
 <div class="anno">
 <div class="cmd">output of <b>containerlab deploy</b> (the table at the end, trimmed)</div>
 <pre>│ <span class="m ac">Name</span><span class="n">1</span>            │ <span class="m ac">Kind/Image</span><span class="n">2</span>                  │ <span class="m ac">State</span><span class="n">3</span>   │ <span class="m ac">IPv4/6 Address</span><span class="n">4</span>    │
-│ clab-lab00-ceos │ arista_ceos                 │ running │ 172.20.20.2       │
-│ clab-lab00-h1   │ linux                       │ running │ 172.20.20.3       │
-│ clab-lab00-h2   │ linux                       │ running │ 172.20.20.4       │
-│ clab-lab00-srl  │ nokia_srlinux               │ running │ 172.20.20.5       │</pre>
+│ clab-lab00-h1   │ linux                       │ running │ 172.20.20.2       │
+│ clab-lab00-h2   │ linux                       │ running │ 172.20.20.2       │</pre>
 <ol class="callouts">
 <li><span>1</span><span><strong>Container name.</strong> containerlab names each container <code>clab-</code> + the lab name + <code>-</code> + the node name. So lab <code>lab00</code> + node <code>h1</code> = <code>clab-lab00-h1</code>. You'll type these names often.</span></li>
-<li><span>2</span><span><strong>Kind</strong>, copied from the topology file (see the table above).</span></li>
+<li><span>2</span><span><strong>Kind</strong>, copied from the topology file: <code>linux</code> for both.</span></li>
 <li><span>3</span><span><strong>State.</strong> <code>running</code> means it started.</span></li>
 <li><span>4</span><span><strong>Management address.</strong> The address you use to reach each node. It isn't part of the experiment (see below).</span></li>
 </ol>
@@ -155,7 +139,7 @@ topology:
 <text x="280" y="94" text-anchor="middle" class="lbl-sm mono">eth1</text>
 <rect x="147" y="172" width="36" height="24" rx="4" class="port"/>
 <text x="165" y="188" text-anchor="middle" class="lbl-sm mono">eth0</text>
-<text x="190" y="166" class="lbl-sm mono">172.20.20.3</text>
+<text x="190" y="166" class="lbl-sm mono">172.20.20.2</text>
 <rect x="480" y="30" width="230" height="160" rx="10" class="box"/>
 <text x="690" y="58" text-anchor="end" class="lbl-b">h2</text>
 <text x="690" y="76" text-anchor="end" class="lbl-sm">a Linux container</text>
@@ -165,7 +149,7 @@ topology:
 <text x="480" y="94" text-anchor="middle" class="lbl-sm mono">eth1</text>
 <rect x="577" y="172" width="36" height="24" rx="4" class="port"/>
 <text x="595" y="188" text-anchor="middle" class="lbl-sm mono">eth0</text>
-<text x="570" y="166" text-anchor="end" class="lbl-sm mono">172.20.20.4</text>
+<text x="570" y="166" text-anchor="end" class="lbl-sm mono">172.20.20.3</text>
 <line x1="298" y1="90" x2="462" y2="90" class="cable"/>
 <text x="380" y="120" text-anchor="middle" class="lbl-b t-accent">lab cable</text>
 <text x="380" y="138" text-anchor="middle" class="lbl-sm">no addresses yet</text>
@@ -190,23 +174,23 @@ topology:
 <div class="cmds">
 <div class="title">Commands in this step (continued)</div>
 <div class="cmd-item">
-<div class="cmd-line"><span class="pr">$ </span>ping -c 3 172.20.20.3</div>
+<div class="cmd-line"><span class="pr">$ </span>ping -c 3 172.20.20.2</div>
 <dl class="parts">
 <dt>ping</dt><dd>Sends a small "are you there?" message and waits for an "I'm here" reply. It's the basic test of whether one machine can reach another.</dd>
 <dt>-c 3</dt><dd>"Count": send 3, then stop. Without it, ping keeps going until you press <kbd>Ctrl</kbd>+<kbd>C</kbd>.</dd>
-<dt>172.20.20.3</dt><dd>h1's management address, from the last column of the deploy table. Use whatever <em>your</em> table shows for <code>clab-lab00-h1</code>.</dd>
+<dt>172.20.20.2</dt><dd>h1's management address, from the last column of the deploy table. Use whatever <em>your</em> table shows for <code>clab-lab00-h1</code>.</dd>
 </dl>
 <p class="why"><b>Why:</b> to see for yourself that your computer and the lab are connected, and how.</p>
 </div>
 </div>
 <div class="anno">
 <div class="cmd">output on your computer</div>
-<pre>PING 172.20.20.3 (172.20.20.3) 56(84) bytes of data.
-64 bytes from <span class="m l3">172.20.20.3</span><span class="n">1</span>: <span class="dim">icmp_seq=1 ttl=64</span><span class="n">2</span> time=0.123 ms<span class="n">3</span>
-64 bytes from 172.20.20.3: <span class="dim">icmp_seq=2 ttl=64</span> time=0.049 ms
-64 bytes from 172.20.20.3: <span class="dim">icmp_seq=3 ttl=64</span> time=0.043 ms
+<pre>PING 172.20.20.2 (172.20.20.2) 56(84) bytes of data.
+64 bytes from <span class="m l3">172.20.20.2</span><span class="n">1</span>: <span class="dim">icmp_seq=1 ttl=64</span><span class="n">2</span> time=0.123 ms<span class="n">3</span>
+64 bytes from 172.20.20.2: <span class="dim">icmp_seq=2 ttl=64</span> time=0.049 ms
+64 bytes from 172.20.20.2: <span class="dim">icmp_seq=3 ttl=64</span> time=0.043 ms
 <span></span>
---- 172.20.20.3 ping statistics ---
+--- 172.20.20.2 ping statistics ---
 3 packets transmitted, <span class="m ok">3 received, 0% packet loss</span><span class="n">4</span>, time 2085ms</pre>
 <ol class="callouts">
 <li><span>1</span><span>One line per reply, showing who answered: h1.</span></li>
@@ -269,7 +253,7 @@ topology:
 <div class="cmd-line"><span class="pr">$ </span>ssh root@clab-lab00-h1
 ssh: connect to host clab-lab00-h1 port 22: Connection refused</div>
 <p><code>docker exec</code> doesn't use the network at all. It asks Docker to start a program inside the container directly. That's why it needs no password, works on any container, and still works when the container's network settings are broken, which will happen in step 12.</p>
-<p>The two network devices in this lab (srl and ceos) <em>do</em> run an SSH server, because SSH is how engineers manage real network devices. Exercise 2 logs in to them that way. On real equipment there's no Docker, so SSH is how you'll reach almost everything: servers and network devices alike.</p>
+<p>Machines you manage over a network do run an SSH server. That includes the network devices you'll meet from Module 5 on, because SSH is how engineers manage real network equipment. On real equipment there's no Docker, so SSH is how you'll reach almost everything: servers and network devices alike.</p>
 </div>
 
 ## Part 2: Look around
@@ -519,7 +503,7 @@ ssh: connect to host clab-lab00-h1 port 22: Connection refused</div>
 <div class="anno">
 <div class="cmd">on h1, <b>before</b>: <code>ip -br addr</code></div>
 <pre>lo               UNKNOWN        127.0.0.1/8 <span class="dim">::1/128</span>
-eth0@if41        UP             172.20.20.3/24 <span class="dim">3fff:172:20:20::3/64 fe80::541e:aeff:fec3:a34e/64</span>
+eth0@if41        UP             172.20.20.2/24 <span class="dim">3fff:172:20:20::3/64 fe80::541e:aeff:fec3:a34e/64</span>
 eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</span><span class="n">1</span></pre>
 <ol class="callouts">
 <li class="ignore"><span>1</span><span><span class="tag-ignore">ignore for now</span>The long addresses with colons are <em>IPv6</em>, a newer address format. Linux creates a <code>fe80::</code> one on every interface by itself. The thing to notice is that <code>eth1</code> has no 192.168 address yet.</span></li>
@@ -569,7 +553,7 @@ eth1@if45        UP             <span class="dim">fe80::a8c1:abff:fe6a:fb98/64</
 <div class="anno">
 <div class="cmd">on h1, after step 7: <b>ip route</b></div>
 <pre><span class="m ac">default</span><span class="n">1</span> via 172.20.20.1 dev eth0
-172.20.20.0/24 dev eth0 proto kernel scope link src 172.20.20.3<span class="n">2</span>
+172.20.20.0/24 dev eth0 proto kernel scope link src 172.20.20.2<span class="n">2</span>
 <span class="m l3">192.168.0.0/24</span><span class="n">3</span> <span class="m ac">dev eth1</span><span class="n">4</span> <span class="m ac">proto kernel</span><span class="n">5</span> <span class="dim">scope link</span><span class="n">6</span> src 192.168.0.1<span class="n">7</span></pre>
 <ol class="callouts">
 <li><span>1</span><span><strong>The fallback route.</strong> "Anything no other line matches goes out eth0 to 172.20.20.1 (your computer)." <code>via</code> means "hand it to this machine, which passes it on." So h1 doesn't need to know where those addresses are. It just gives them to your computer.</span></li>
@@ -597,7 +581,7 @@ eth1@if45        UP             <span class="m l3">192.168.0.1/24 10.30.0.1/24</
 <span></span>
 <span class="pr">h1 ~ </span>ip route
 <span class="dim">default via 172.20.20.1 dev eth0
-172.20.20.0/24 dev eth0 proto kernel scope link src 172.20.20.3</span>
+172.20.20.0/24 dev eth0 proto kernel scope link src 172.20.20.2</span>
 <span class="m l3">10.30.0.0/24</span> dev eth1 proto kernel scope link src 10.30.0.1<span class="n">2</span>
 <span class="m l3">192.168.0.0/24</span> dev eth1 proto kernel scope link src 192.168.0.1</pre>
 <ol class="callouts">
@@ -974,7 +958,7 @@ listening on eth1, link-type EN10MB (Ethernet), snapshot length 262144 bytes</di
 <span class="pr">h1 ~ </span>ping -c 2 -W 1 192.168.5.2</pre><p><code>-W 1</code> = wait only 1 second for each reply, so you're not kept waiting.</p></div>
 <span>You see</span><div><pre>2 packets transmitted, <span class="m bad">0 received, 100% packet loss</span></pre></div>
 <span>Find it</span><div><pre><span class="pr">h1 ~ </span>ip route get 192.168.5.2
-192.168.5.2 <span class="m bad">via 172.20.20.1 dev eth0</span> src 172.20.20.3</pre><p><code>via 172.20.20.1 dev eth0</code> means h1 used its <strong>default</strong> route: the ping went to your computer, not down the lab cable.</p></div>
+192.168.5.2 <span class="m bad">via 172.20.20.1 dev eth0</span> src 172.20.20.2</pre><p><code>via 172.20.20.1 dev eth0</code> means h1 used its <strong>default</strong> route: the ping went to your computer, not down the lab cable.</p></div>
 <span>Why</span><div><p>h1's street is 192.168.<strong>0</strong>. 192.168.<strong>5</strong>.2 is on a different street, so h1 doesn't treat it as a neighbor and sends the ping to the fallback route instead: out eth0 to your computer. Your computer passes it on out its own default route, to your home router (the same path as your computer's ping in step 9). Nothing answers, and h2 never sees it.</p></div>
 <span>Fix</span><div><pre><span class="pr">h2 ~ </span>ip addr del 192.168.5.2/24 dev eth1
 <span class="pr">h2 ~ </span>ip addr add 192.168.0.2/24 dev eth1</pre><p><code>ip addr del</code> is the opposite of <code>add</code>: you give the same address and interface.</p></div>
@@ -1060,7 +1044,7 @@ Received 1 response(s)</pre>
 192.168.0.2 <span class="m bad">dev eth0</span> src 192.168.0.1
 <span></span>
 <span class="pr">h1 ~ </span>ip -br addr show eth0
-eth0@if41  UP  172.20.20.3/24 <span class="m bad">192.168.0.1/24</span> ...</pre><p>The route says <code>dev eth0</code>, and the address is sitting on eth0 next to the management address.</p></div>
+eth0@if41  UP  172.20.20.2/24 <span class="m bad">192.168.0.1/24</span> ...</pre><p>The route says <code>dev eth0</code>, and the address is sitting on eth0 next to the management address.</p></div>
 <span>Why</span><div><p>Linux made the route "192.168.0.x is out <em>eth0</em>" (step 8), because that's where you put the address. h2's eth0 is on the same management network, and Linux answers ARP questions for any of its own addresses on <em>any</em> interface, so h2 answered from eth0. The lab cable carried only h2's reply. In a real network, this is how traffic ends up on a network it was never meant to touch.</p></div>
 <span>Fix</span><div><pre><span class="pr">h1 ~ </span>ip addr del 192.168.0.1/24 dev eth0
 <span class="pr">h1 ~ </span>ip addr add 192.168.0.1/24 dev eth1</pre><p>Then check that <code>ip route get 192.168.0.2</code> says <code>dev eth1</code>.</p><p><strong>Do this fix before moving on.</strong> The reset command only clears <code>eth1</code>, so it won't remove an address left on <code>eth0</code>.</p></div>

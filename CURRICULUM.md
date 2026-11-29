@@ -76,9 +76,9 @@ labs/
 - `ping`, `traceroute`, `tcpdump -i <if> -nn`, Wireshark basics
 - Network namespaces: `ip netns`, and how containerlab uses them
 
-**Lab 00: Orientation** (`labs/00-orientation/`). Two Linux hosts and the SR Linux/cEOS
-pair from the quickstart. Practice the lifecycle, get into every node, trace a veth cable,
-and capture your first packets.
+**Lab 00: Connect Two Linux Hosts** (`labs/00-orientation/`). Two Linux hosts joined by one
+cable. Practice the lifecycle, get into each node, trace a veth cable, address both hosts,
+capture your first packets, and diagnose common addressing mistakes.
 
 **Done when**
 - [ ] You can deploy, inspect, and destroy a lab from memory.
@@ -194,6 +194,8 @@ part: split into multiple areas.
 including in data centers and the cloud.
 
 **Objectives**
+- Meet network operating systems (Nokia SR Linux, Arista cEOS): log in over SSH, find your
+  way around a vendor CLI, and map each vendor's interface names (`ethernet-1/1`, `Ethernet1`).
 - Segment networks with VLANs; configure access and trunk (802.1Q) ports.
 - Route between VLANs (router-on-a-stick and SVIs/L3 switch).
 - Explain why L2 loops are catastrophic and how Spanning Tree prevents them.
@@ -343,8 +345,8 @@ choices, and a runbook for three failure scenarios.
 |---|---|---|
 | Linux (`alpine`, `nicolaka/netshoot`) | Hosts, servers, packet tools | netshoot comes with tcpdump, curl, dig, iperf, etc. |
 | FRRouting (`frrouting/frr`) | Routers in Modules 2–4, 6–7 | Free, lightweight, Cisco-like CLI (`vtysh`) |
-| Nokia SR Linux (`ghcr.io/nokia/srlinux`) | Switching, DC fabrics, automation | Already pulled. Model-driven, excellent gNMI support |
-| Arista cEOS (`ceos`) | Switching, DC fabrics | Already imported. Industry-standard EOS CLI |
+| Nokia SR Linux (`ghcr.io/nokia/srlinux`) | Switching, DC fabrics, automation (Module 5+) | Downloads automatically. Model-driven, excellent gNMI support |
+| Arista cEOS (`ceos`) | Switching, DC fabrics (Module 5+) | Manual download, free Arista account ([setup](SETUP.md#arista-ceos-manual-needed-from-module-5)). Industry-standard EOS CLI |
 
 ---
 

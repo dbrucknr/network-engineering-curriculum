@@ -3,7 +3,7 @@
 import { reactive, computed } from "vue"
 import { esc, parse, net, fmt, inNet, bcast, isPrivate, mask } from "../ip.js"
 
-const MGMT = { h1: parse("172.20.20.3"), h2: parse("172.20.20.4"), net: parse("172.20.20.0") }
+const MGMT = { h1: parse("172.20.20.2"), h2: parse("172.20.20.3"), net: parse("172.20.20.0") }
 const PRESETS = [
   ["good", "Correct setup", ["192.168.0.1", 24, "eth1", "192.168.0.2", 24]],
   ["b", "12B different streets", ["192.168.0.1", 24, "eth1", "192.168.5.2", 24]],

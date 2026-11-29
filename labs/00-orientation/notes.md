@@ -14,16 +14,7 @@ h2's management IP:
 
 What confused me:
 
-## Exercise 2: Meet the vendor nodes
-
-| Node | Lab interface name | Up? |
-|---|---|---|
-| srl | | |
-| ceos | | |
-
-What confused me:
-
-## Exercise 3: Check the cable without entering any node
+## Exercise 2: Check the cable without entering any node
 
 | | Own number (start of line) | Other end (after `@if`) |
 |---|---|---|
@@ -32,7 +23,7 @@ What confused me:
 
 What confused me:
 
-## Exercise 4: A new street
+## Exercise 3: A new street
 
 h2's `ip route`:
 
@@ -51,7 +42,7 @@ The line added automatically:
 
 What confused me:
 
-## Exercise 5: Watch it the other way round
+## Exercise 4: Watch it the other way round
 
 **Prediction** for the first line:
 - Source MAC:
@@ -67,7 +58,7 @@ Was the prediction right?
 
 What confused me:
 
-## Exercise 6: Diagnose the mystery setups
+## Exercise 5: Diagnose the mystery setups
 
 | Setup | Case (12A–12E) | The line of output that gave it away |
 |---|---|---|
@@ -77,7 +68,7 @@ What confused me:
 
 What confused me:
 
-## Exercise 7: Unplug the cable
+## Exercise 6: Unplug the cable
 
 h2's `ip -br link show eth1` while h1's end was down:
 
@@ -89,7 +80,7 @@ The word that points to the other end:
 
 What confused me:
 
-## Exercise 8: What a restart forgets
+## Exercise 7: What a restart forgets
 
 h1's `ip route` after the restart:
 

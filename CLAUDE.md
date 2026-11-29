@@ -114,6 +114,9 @@ labs/NN-short-name/
 - Two-digit module prefix matching CURRICULUM.md (labs/01-ethernet-arp, labs/02-subnets, ...).
 - Prefer the lightest image that teaches the concept: Linux/netshoot hosts and FRR routers
   for fundamentals; SR Linux / cEOS for switching, DC fabrics, and automation.
+- Lab 00 is Linux-only (h1, h2). Vendor devices were removed from it on 2026-11-28 (cEOS needs
+  a manual Arista download, and they were unused). Module 5's lab introduces them properly:
+  what a network OS is, SSH login, vendor CLIs and interface naming.
 - Available images locally: `nicolaka/netshoot:latest`, `ghcr.io/nokia/srlinux:24.10`,
   `ceos:4.32.0F`. Others need pulling (FRR for Module 2+: `quay.io/frrouting/frr`).
 - Test every new lab before handing it over: deploy, run the exercise path (including the

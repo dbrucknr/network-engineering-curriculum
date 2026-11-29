@@ -10,8 +10,8 @@ downloads.
   - On **macOS**, see [containerlab on macOS](https://containerlab.dev/macos/).
   - On **Windows**, see [containerlab on Windows](https://containerlab.dev/windows/) (it runs
     inside WSL).
-- **Memory:** at least 8 GB of RAM. 16 GB is comfortable. The two network devices in Lab 00
-  (SR Linux and cEOS) use most of it.
+- **Memory:** 4 GB of RAM is plenty for the early labs. From Module 5 on, labs use network
+  devices that need 8 GB or more.
 - **An account with `sudo` rights,** for the one-time installs below.
 
 ## 1. Install Docker and containerlab
@@ -51,15 +51,19 @@ containerlab version         # should print a version number
 
 ## 2. Get the lab images
 
-An **image** is the starting package a container is built from. Lab 00 uses three:
+An **image** is the starting package a container is built from. Lab 00 uses just one,
+`nicolaka/netshoot` (Linux plus a set of network tools), and containerlab downloads it
+automatically the first time you deploy. **For Lab 00, there's nothing to do here.**
 
-| Image | Used for | How you get it |
+Later labs add **network devices**: machines whose job is to pass other machines' traffic
+along. Two of them come from vendors, and you'll need them from Module 5 on:
+
+| Image | Vendor | How you get it |
 |---|---|---|
-| `nicolaka/netshoot` | h1 and h2, the Linux hosts | Downloaded automatically on first deploy |
-| `ghcr.io/nokia/srlinux` | srl, the Nokia device | Downloaded automatically on first deploy |
-| `ceos` | ceos, the Arista device | **Manual download.** See below |
+| `ghcr.io/nokia/srlinux` | Nokia SR Linux | Downloaded automatically on first deploy |
+| `ceos` | Arista cEOS | **Manual download.** See below |
 
-### Arista cEOS (manual)
+### Arista cEOS (manual, needed from Module 5)
 
 Arista only offers cEOS to registered users, so containerlab can't download it for you.
 
@@ -78,10 +82,7 @@ Arista only offers cEOS to registered users, so containerlab can't download it f
 
 containerlab's [cEOS page](https://containerlab.dev/manual/kinds/ceos/) has more detail.
 
-**No Arista account?** You can still do almost all of Lab 00. Open
-`labs/00-orientation/topology.clab.yml` and delete the `ceos:` node (its three lines) and the
-`srl`–`ceos` link line. The guide never uses ceos. Only Exercise 2's part B does, so skip that
-part.
+You can skip this until you reach Module 5. Modules 0–4 don't use cEOS.
 
 ## 3. Get this course
 
@@ -97,8 +98,8 @@ cd labs/00-orientation
 containerlab deploy
 ```
 
-The first deploy takes a few minutes while the images download. When it finishes, it prints
-a table of four nodes, all `running`. You're set up. Continue with
+The first deploy takes a minute or so while the image downloads. When it finishes, it prints
+a table of two nodes, both `running`. You're set up. Continue with
 [Lab 00's guide](labs/00-orientation/guide.md), starting at step 1.
 
 To stop the lab: `containerlab destroy --cleanup`.
