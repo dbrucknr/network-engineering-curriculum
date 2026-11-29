@@ -133,6 +133,12 @@ labs/NN-short-name/
   `.vitepress/theme/custom.css`: `.cmds` (command breakdowns), `.anno` (annotated output),
   `.case` (broken configs), `.aside` (callouts), inline SVG figures. Interactive tools are Vue
   components in `.vitepress/theme/components/`, registered in `theme/index.js`.
+- **Terminal windows are automatic.** `theme/terminals.js` turns every `.cmd-line` into a dark
+  terminal with a title-bar badge for its machine and a Copy button, and styles every `.anno`
+  as a terminal too. It reads the machine from the prompt, so always write prompts as
+  `<span class="pr">h1 ~ </span>` or `<span class="pr">$ </span>`. Machine colours are fixed
+  (your computer, h1–h4, sw) and other names get a stable colour. An output block that shows
+  several windows gets no badge, so mark the sections inside it with "── window N: … ──" lines.
 - Inside HTML blocks: **no blank lines** (markdown-it ends the block and the rest renders as
   Markdown). Inside `<pre>`, write an empty line as `<span></span>`. Keep headings as Markdown
   (`##` parts, `###` steps with `{#id}`, `####` subsections) so they appear in the outline.

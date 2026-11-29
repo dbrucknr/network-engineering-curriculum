@@ -325,3 +325,49 @@
 .vp-doc .part-goals ul, .vp-doc .takeaways ul { margin: 0.4rem 0 0; }
 .vp-doc .takeaways { margin: 2rem 0 1rem; padding: 0.9rem 1.1rem; border-radius: 10px; border: 1.5px solid var(--g-accent); background: color-mix(in srgb, var(--g-accent) 6%, var(--g-surface)); }
 .vp-doc .takeaways > strong:first-child { color: var(--g-accent); }
+
+/* ---------- terminal windows (added by theme/terminals.js) ----------
+   Commands you type and the output they print sit in dark terminal windows, in both
+   site themes. The title bar names the machine in its own colour, which stays the same
+   across the whole guide. Inside, the highlight colours use their dark-background values. */
+.vp-doc .term,
+.vp-doc .anno pre,
+.vp-doc .kv pre {
+  --g-ink: #e6edf3; --g-muted: #8b949e; --g-term: #161b22; --g-line: #30363d; --g-accent: #79a8ff;
+  --g-l2: #45c4b9; --g-l2-soft: #12302e; --g-l3: #f0a948; --g-l3-soft: #33260f;
+  --g-l4: #ab96f2; --g-l4-soft: #261f3d; --g-bad: #ff7b6b; --g-bad-soft: #3a1915;
+  --g-ok: #5cc27a; --g-ok-soft: #13301c;
+}
+/* Machine colours: 0 = your computer, 1–4 = h1–h4, 5 = sw (others get one by name) */
+.vp-doc [data-c="0"] { --node: #9aa5b1; }
+.vp-doc [data-c="1"] { --node: #58a6ff; }
+.vp-doc [data-c="2"] { --node: #56d364; }
+.vp-doc [data-c="3"] { --node: #e3b341; }
+.vp-doc [data-c="4"] { --node: #f778ba; }
+.vp-doc [data-c="5"] { --node: #bc8cff; }
+
+.vp-doc .term { border-radius: 8px; overflow: hidden; background: #0d1117; border: 1px solid #30363d; border-top: 3px solid var(--node, #30363d); }
+.vp-doc .term-bar { display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.6rem; background: #161b22; border-bottom: 1px solid #30363d; font-family: var(--vp-font-family-base); }
+.vp-doc .term-dots { display: inline-flex; gap: 5px; }
+.vp-doc .term-dots i { width: 9px; height: 9px; border-radius: 50%; background: #484f58; display: block; }
+.vp-doc .term-node { font-family: var(--vp-font-family-mono); font-size: 0.8rem; font-weight: 700; color: #0d1117; background: var(--node, #8b949e); padding: 0.05rem 0.5rem; border-radius: 4px; }
+.vp-doc .term-copy { margin-left: auto; font-size: 0.75rem; color: #c9d1d9; background: transparent; border: 1px solid #30363d; border-radius: 5px; padding: 0.1rem 0.55rem; cursor: pointer; }
+.vp-doc .term-copy:hover { border-color: #8b949e; color: #ffffff; }
+.vp-doc .term-copy:focus-visible { outline: 2px solid #79a8ff; outline-offset: 2px; }
+.vp-doc .term .cmd-line { background: transparent; border-radius: 0; color: #e6edf3; padding: 0.65rem 0.85rem; margin: 0; }
+.vp-doc .term .cmd-line .pr, .vp-doc .anno[data-c] pre .pr { color: var(--node, #8b949e); font-weight: 600; }
+
+/* Annotated output: the header becomes the terminal's title bar, the output its screen. */
+.vp-doc .anno { border-top: 3px solid var(--node, var(--g-line)); }
+.vp-doc .anno > .cmd { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; background: #161b22; color: #c9d1d9; border-bottom: 1px solid #30363d; }
+.vp-doc .anno > .cmd b { color: #ffffff; }
+.vp-doc .anno > .cmd code { background: #30363d; color: #e6edf3; }
+.vp-doc .anno pre { background: #0d1117; color: #e6edf3; }
+.vp-doc .kv pre { background: #0d1117; color: #e6edf3; }
+.vp-doc .kv pre .pr { color: #8b949e; }
+/* Inside a terminal window, a box-within-a-box would look odd: let multi-command
+   items stack as separate small terminals with a little space between them. */
+.vp-doc .cmd-item > .term + .term { margin-top: 0; }
+.vp-doc .checkpoint .term, .vp-doc .conv .term { margin: 0.2rem 0; }
+/* "Window 2 (h1)"-style instructions above a command: readable, not a whisper. */
+.vp-doc .cmd-item .where { font-size: 0.88rem; font-weight: 600; color: var(--vp-c-text-1); }
