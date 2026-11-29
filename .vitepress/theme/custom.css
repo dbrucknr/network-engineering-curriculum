@@ -391,3 +391,8 @@
 .vp-doc .term-map .tm-node text { font: 600 8.5px var(--vp-font-family-mono); fill: var(--g-muted); }
 .vp-doc .term-map .tm-node.on circle, .vp-doc .term-map .tm-node.on rect { fill: var(--node); stroke: var(--g-ink); stroke-width: 1.4; }
 .vp-doc .term-map .tm-node.on text { fill: #0d1117; }
+/* The highlighted machine's lab details, under "You are here" */
+.vp-doc .term-where .term-addr { font-family: var(--vp-font-family-mono); font-size: 0.72rem; color: var(--g-ink); white-space: nowrap; }
+/* Every card the same width, so terminals next to them all end at the same edge. */
+@container (min-width: 760px) { .vp-doc .term-row > .term-where { width: 15rem; } }
+.vp-doc .term-where .term-addr { white-space: normal; text-align: center; }

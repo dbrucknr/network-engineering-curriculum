@@ -26,6 +26,14 @@ function svgEl(name, attrs) {
   return el
 }
 
+// One line of lab details for a machine: its IP and MAC on the lab interface, or a short
+// note for machines without them (the switch, the reader's computer).
+function describe(id, n, withName) {
+  const name = id === "computer" ? "your computer" : id
+  const bits = n.ip ? [n.ip, n.mac].filter(Boolean).join(" · ") : n.detail || ""
+  return withName ? (bits ? `${name}: ${bits}` : name) : bits
+}
+
 // A small picture of the lab with one machine filled in: where the command runs.
 function miniMap(map, activeId, label) {
   const [x0, y0, w, h] = map.viewBox
@@ -41,6 +49,9 @@ function miniMap(map, activeId, label) {
     const on = id === activeId
     const cls = `tm-node${on ? " on" : ""}${n.shape === "computer" ? " pc" : ""}`
     const g = svgEl("g", { class: cls })
+    const hover = svgEl("title", {})
+    hover.textContent = describe(id, n, true)
+    g.append(hover)
     if (n.shape === "switch") g.append(svgEl("rect", { x: n.x - 15, y: n.y - 9, width: 30, height: 18, rx: 3 }))
     else if (n.shape === "computer") g.append(svgEl("rect", { x: n.x - 12, y: n.y - 9, width: 24, height: 18, rx: 3 }))
     else g.append(svgEl("circle", { cx: n.x, cy: n.y, r: 10.5 }))
@@ -148,6 +159,13 @@ function decorateCommands(root) {
       const cap = document.createElement("figcaption")
       cap.innerHTML = `You are here: <b>${node.label}</b>`
       where.append(miniMap(map, node.id, node.label), cap)
+      const details = describe(node.id, map.nodes[node.id], false)
+      if (details) {
+        const line = document.createElement("div")
+        line.className = "term-addr"
+        line.textContent = details
+        where.append(line)
+      }
       const outer = document.createElement("div")
       outer.className = "term-wrap"
       el.replaceWith(outer)
