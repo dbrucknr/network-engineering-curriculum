@@ -1,0 +1,14 @@
+{
+  "comment": "Where each machine is drawn in the 'where am I' mini-maps on the guide's terminals. Same layout as the guide's topology diagram. 'computer' is the reader's own machine, outside the lab.",
+  "viewBox": [0, 0, 150, 64],
+  "divider": 34,
+  "nodes": {
+    "computer": { "x": 15, "y": 32, "shape": "computer" },
+    "h1": { "x": 62, "y": 13 },
+    "h2": { "x": 134, "y": 13 },
+    "h3": { "x": 62, "y": 51 },
+    "h4": { "x": 134, "y": 51 },
+    "sw": { "x": 98, "y": 32, "shape": "switch" }
+  },
+  "links": [["h1", "sw"], ["h2", "sw"], ["h3", "sw"], ["h4", "sw"]]
+}

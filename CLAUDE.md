@@ -139,6 +139,10 @@ labs/NN-short-name/
   `<span class="pr">h1 ~ </span>` or `<span class="pr">$ </span>`. Machine colours are fixed
   (your computer, h1–h4, sw) and other names get a stable colour. An output block that shows
   several windows gets no badge, so mark the sections inside it with "── window N: … ──" lines.
+- **"Where am I" mini-maps.** If a lab folder has a `map.json` (positions for each node, the
+  links, an optional `divider` x for the lab's edge, and a `computer` node for the reader's own
+  machine), every terminal in that lab's guide shows a small map with its machine lit up. Use
+  the same layout as the guide's topology diagram. `labs/01-ethernet-arp/map.json` is the model.
 - Inside HTML blocks: **no blank lines** (markdown-it ends the block and the rest renders as
   Markdown). Inside `<pre>`, write an empty line as `<span></span>`. Keep headings as Markdown
   (`##` parts, `###` steps with `{#id}`, `####` subsections) so they appear in the outline.

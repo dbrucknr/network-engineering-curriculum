@@ -6,6 +6,52 @@
 
 const PROMPT = /^\s*(\$|[A-Za-z][\w-]*\s~)\s/
 
+// "Where am I" mini-maps: each lab may have a map.json next to its topology file, giving
+// every machine a position. Vite bundles them at build time, keyed by the lab's folder.
+const MAPS = Object.fromEntries(
+  Object.entries(import.meta.glob("../../labs/*/map.json", { eager: true, import: "default" })).map(
+    ([path, map]) => [path.split("/").slice(-2, -1)[0], map],
+  ),
+)
+const SVG_NS = "http://www.w3.org/2000/svg"
+
+function currentMap() {
+  const m = location.pathname.match(/\/labs\/([^/]+)\//)
+  return m ? MAPS[m[1]] : null
+}
+
+function svgEl(name, attrs) {
+  const el = document.createElementNS(SVG_NS, name)
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v))
+  return el
+}
+
+// A small picture of the lab with one machine filled in: where the command runs.
+function miniMap(map, activeId, label) {
+  const [x0, y0, w, h] = map.viewBox
+  const svg = svgEl("svg", { viewBox: `${x0} ${y0} ${w} ${h}`, class: "term-map", role: "img",
+    "aria-label": `Where am I: ${label}, highlighted in the lab's topology` })
+  const title = svgEl("title", {}); title.textContent = `You are here: ${label}`; svg.append(title)
+  if (map.divider) svg.append(svgEl("line", { x1: map.divider, y1: 2, x2: map.divider, y2: h - 2, class: "tm-divider" }))
+  for (const [a, b] of map.links || []) {
+    const A = map.nodes[a], B = map.nodes[b]
+    if (A && B) svg.append(svgEl("line", { x1: A.x, y1: A.y, x2: B.x, y2: B.y, class: "tm-link" }))
+  }
+  for (const [id, n] of Object.entries(map.nodes)) {
+    const on = id === activeId
+    const cls = `tm-node${on ? " on" : ""}${n.shape === "computer" ? " pc" : ""}`
+    const g = svgEl("g", { class: cls })
+    if (n.shape === "switch") g.append(svgEl("rect", { x: n.x - 15, y: n.y - 9, width: 30, height: 18, rx: 3 }))
+    else if (n.shape === "computer") g.append(svgEl("rect", { x: n.x - 12, y: n.y - 9, width: 24, height: 18, rx: 3 }))
+    else g.append(svgEl("circle", { cx: n.x, cy: n.y, r: 10.5 }))
+    const text = svgEl("text", { x: n.x, y: n.y + 3, "text-anchor": "middle" })
+    text.textContent = n.shape === "computer" ? "you" : id
+    g.append(text)
+    svg.append(g)
+  }
+  return svg
+}
+
 // Fixed colours for the machines the labs use most; anything else gets a stable colour
 // picked from the same palette by name, so "leaf1" is always the same colour too.
 const FIXED = { computer: 0, h1: 1, h2: 2, h3: 3, h4: 4, sw: 5 }
@@ -88,6 +134,8 @@ function decorateCommands(root) {
     bar.className = "term-bar"
     bar.append(dots())
     if (node) bar.append(badge(node))
+    const map = currentMap()
+    if (node && map && map.nodes[node.id]) bar.append(miniMap(map, node.id, node.label))
     const hasCommand = commandText(el).trim().length > 0
     if (hasCommand) bar.append(copyButton(el))
     el.replaceWith(wrap)
@@ -110,6 +158,8 @@ function decorateOutputs(root) {
     if (head) {
       if (node) head.prepend(badge(node))
       head.prepend(dots())
+      const map = currentMap()
+      if (node && map && map.nodes[node.id]) head.append(miniMap(map, node.id, node.label))
     }
   }
 }

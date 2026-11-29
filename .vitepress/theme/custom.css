@@ -347,7 +347,7 @@
 .vp-doc [data-c="5"] { --node: #bc8cff; }
 
 .vp-doc .term { border-radius: 8px; overflow: hidden; background: #0d1117; border: 1px solid #30363d; border-top: 3px solid var(--node, #30363d); }
-.vp-doc .term-bar { display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.6rem; background: #161b22; border-bottom: 1px solid #30363d; font-family: var(--vp-font-family-base); }
+.vp-doc .term-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; padding: 0.3rem 0.6rem; background: #161b22; border-bottom: 1px solid #30363d; font-family: var(--vp-font-family-base); }
 .vp-doc .term-dots { display: inline-flex; gap: 5px; }
 .vp-doc .term-dots i { width: 9px; height: 9px; border-radius: 50%; background: #484f58; display: block; }
 .vp-doc .term-node { font-family: var(--vp-font-family-mono); font-size: 0.8rem; font-weight: 700; color: #0d1117; background: var(--node, #8b949e); padding: 0.05rem 0.5rem; border-radius: 4px; }
@@ -371,3 +371,13 @@
 .vp-doc .checkpoint .term, .vp-doc .conv .term { margin: 0.2rem 0; }
 /* "Window 2 (h1)"-style instructions above a command: readable, not a whisper. */
 .vp-doc .cmd-item .where { font-size: 0.88rem; font-weight: 600; color: var(--vp-c-text-1); }
+/* "Where am I" mini-map in a terminal's title bar: the lab, with this machine filled in. */
+.vp-doc .term-map { height: 74px; width: auto; flex: none; margin-left: 0.6rem; }
+.vp-doc .anno > .cmd .term-map { margin-left: auto; }
+.vp-doc .term-map .tm-link { stroke: #6e7681; stroke-width: 1.6; }
+.vp-doc .term-map .tm-divider { stroke: #30363d; stroke-width: 1; stroke-dasharray: 3 3; }
+.vp-doc .term-map .tm-node circle, .vp-doc .term-map .tm-node rect { fill: #21262d; stroke: #6e7681; stroke-width: 1.2; }
+.vp-doc .term-map .tm-node.pc rect { stroke-dasharray: 3 2; }
+.vp-doc .term-map .tm-node text { font: 600 8.5px var(--vp-font-family-mono); fill: #c9d1d9; }
+.vp-doc .term-map .tm-node.on circle, .vp-doc .term-map .tm-node.on rect { fill: var(--node); stroke: #f0f6fc; stroke-width: 1.6; }
+.vp-doc .term-map .tm-node.on text { fill: #0d1117; }

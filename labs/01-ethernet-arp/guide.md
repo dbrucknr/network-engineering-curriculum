@@ -37,6 +37,8 @@ In Lab 00 you connected two computers with one cable. Now you have four computer
 
 The same conventions as Lab 00 apply: `$` means your own computer's terminal, `h1 ~` means a shell inside h1, and this lab adds `sw ~` for a shell inside the box called sw. Type only what comes after the prompt.
 
+Every command and output in this guide sits in a small terminal window. Its title bar names the machine it runs on, and shows a little map of the lab with that machine lit up, so you can always tell where you are. The dashed box labelled **you** is your own computer, outside the lab.
+
 ## Part 1: The problem
 
 <div class="part-goals">
