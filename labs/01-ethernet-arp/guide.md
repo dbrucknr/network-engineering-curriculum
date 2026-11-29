@@ -221,7 +221,7 @@ This lab watches traffic from several places at once, so it needs more windows t
 </table>
 </div>
 
-h4 doesn't get a window. It mostly sits in the corner and watches, which is a valid lifestyle.
+h4 doesn't need a window of its own, because this guide never has you type commands inside h4. The few times you need something from h4, you'll run a single command from window 5 with `docker exec clab-lab01-h4 …` (Lab 00 step 2 showed this form, without `-it`).
 
 Check that the topology file's `exec` lines did their job:
 
@@ -325,7 +325,7 @@ Look at h1's neighbor table too, because it has a new state for you:
 <pre><span class="pr">h1 ~ </span>ip neigh show dev eth1
 10.1.0.2 <span class="m bad">FAILED</span><span class="n">1</span></pre>
 <ol class="callouts">
-<li><span>1</span><span><code>FAILED</code>: h1 asked several times, got no answer, and gave up for now. You saw <code>INCOMPLETE</code> in Lab 00, which means "I'm still asking." <code>FAILED</code> is what <code>INCOMPLETE</code> turns into when the asking runs out.</span></li>
+<li><span>1</span><span><code>FAILED</code>: h1 asked several times, got no answer, and has given up for now. While it's still asking, the entry says <code>INCOMPLETE</code> instead ("I've asked, and I'm waiting for an answer"). <code>FAILED</code> is what <code>INCOMPLETE</code> becomes once h1 stops asking. If you run <code>ip neigh show dev eth1</code> while a ping is still going, you can catch it at <code>INCOMPLETE</code>.</span></li>
 </ol>
 </div>
 
@@ -364,10 +364,11 @@ All of these run in your **sw** window, in order.
 </dl>
 </div>
 <div class="cmd-item">
-<div class="cmd-line"><span class="pr">sw ~ </span>ip link set eth1 master br0
-<span class="pr">sw ~ </span>ip link set eth2 master br0
-<span class="pr">sw ~ </span>ip link set eth3 master br0
-<span class="pr">sw ~ </span>ip link set eth4 master br0</div>
+<span class="where">Four separate commands. Type each one and press Enter.</span>
+<div class="cmd-line"><span class="pr">sw ~ </span>ip link set eth1 master br0</div>
+<div class="cmd-line"><span class="pr">sw ~ </span>ip link set eth2 master br0</div>
+<div class="cmd-line"><span class="pr">sw ~ </span>ip link set eth3 master br0</div>
+<div class="cmd-line"><span class="pr">sw ~ </span>ip link set eth4 master br0</div>
 <dl class="parts">
 <dt>ip link set eth1</dt><dd>Change a setting on <code>eth1</code>.</dd>
 <dt>master br0</dt><dd>Attach it to the bridge. From now on, frames that arrive on <code>eth1</code> are handed to <code>br0</code> instead of to sw's own networking. The port has become a switch port. (Linux calls the bridge the port's "master," which is just its word for "the thing this port now belongs to.")</dd>
@@ -437,11 +438,11 @@ Six commands, and a box with cables in it became a switch.
 
 <div class="checkpoint">
 <strong>Checkpoint: a good place to take a break</strong>
-<p>You have a working switch. It lives only in sw's memory, though: if you destroy the lab, the bridge is gone. To pick up later, deploy, reopen your windows, and rebuild the switch in your sw window:</p>
-<div class="cmd-line"><span class="pr">sw ~ </span>ip link add br0 type bridge
-<span class="pr">sw ~ </span>ip link set br0 up
-<span class="pr">sw ~ </span>for i in 1 2 3 4; do ip link set eth$i master br0; done</div>
-<p>(That last line is a shortcut that runs <code>ip link set ethN master br0</code> for N = 1, 2, 3 and 4.)</p>
+<p>You have a working switch. It lives only in sw's memory, though: if you destroy the lab, the bridge is gone. To pick up later, deploy, reopen your windows, and rebuild the switch with these three commands in your sw window, one at a time:</p>
+<div class="cmd-line"><span class="pr">sw ~ </span>ip link add br0 type bridge</div>
+<div class="cmd-line"><span class="pr">sw ~ </span>ip link set br0 up</div>
+<div class="cmd-line"><span class="pr">sw ~ </span>for i in 1 2 3 4; do ip link set eth$i master br0; done</div>
+<p>The third one is a shortcut: it runs <code>ip link set ethN master br0</code> for N = 1, 2, 3 and 4, so you don't have to type four commands.</p>
 </div>
 
 ## Part 4: How a switch learns
@@ -480,9 +481,12 @@ Now one ping, watched from the target (h2) and from a bystander (h3). First make
 <div class="cmds">
 <div class="title">Commands in this step (continued)</div>
 <div class="cmd-item">
-<span class="where">Windows 3 and 4 (h2 and h3): start both, leave running</span>
-<div class="cmd-line"><span class="pr">h2 ~ </span>tcpdump -nn -e -i eth1
-<span class="pr">h3 ~ </span>tcpdump -nn -e -i eth1</div>
+<span class="where">Window 3 (h2): start, leave running</span>
+<div class="cmd-line"><span class="pr">h2 ~ </span>tcpdump -nn -e -i eth1</div>
+</div>
+<div class="cmd-item">
+<span class="where">Window 4 (h3): start, leave running</span>
+<div class="cmd-line"><span class="pr">h3 ~ </span>tcpdump -nn -e -i eth1</div>
 </div>
 <div class="cmd-item">
 <span class="where">Window 2 (h1)</span>
@@ -863,9 +867,16 @@ Here are three problems that really happen on switched networks, plus one you'll
 <div class="cmds">
 <div class="title">Reset commands</div>
 <div class="cmd-item">
-<div class="cmd-line"><span class="pr">sw ~ </span>bridge fdb flush dev br0 dynamic
-<span class="pr">h1 ~ </span>ip neigh flush dev eth1</div>
-<p class="why">The switch forgets every MAC, and h1 forgets every neighbor. Run the <code>ip neigh flush</code> on h2, h3 and h4 too (from your computer, <code>docker exec clab-lab01-h4 ip neigh flush dev eth1</code> reaches h4).</p>
+<span class="where">Window 1 (sw): the switch forgets every MAC</span>
+<div class="cmd-line"><span class="pr">sw ~ </span>bridge fdb flush dev br0 dynamic</div>
+</div>
+<div class="cmd-item">
+<span class="where">Windows 2, 3 and 4 (h1, h2, h3): each host forgets its neighbors. Run it in each window.</span>
+<div class="cmd-line"><span class="pr">h1 ~ </span>ip neigh flush dev eth1</div>
+</div>
+<div class="cmd-item">
+<span class="where">Window 5 (your computer): the same for h4, which has no window</span>
+<div class="cmd-line"><span class="pr">$ </span>docker exec clab-lab01-h4 ip neigh flush dev eth1</div>
 </div>
 </div>
 

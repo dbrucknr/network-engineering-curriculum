@@ -56,6 +56,13 @@ untaught concepts lose this reader; the approach below is what works.
   (including anything lost on `containerlab destroy`).
 - **Illustrations show mechanisms.** Use many diagrams, but each must show something moving or
   changing (a frame's path, a table filling up, where traffic really goes), not decoration.
+- **One command per command box**, each with its own prompt (`sw ~`, `h1 ~`, `$`). Never put two
+  prompts in one box, and when commands go in different windows, give each its own labelled
+  item ("Window 3 (h2)"). Several similar commands get a line like "Four separate commands.
+  Type each one and press Enter."
+- **Only claim the reader saw something if a guide step showed it**, including references to
+  earlier labs ("you saw X in Lab 00"). Check the earlier guide before writing the reference;
+  otherwise explain the thing directly.
 - Annotate output: say what to look at, and explicitly say what to ignore for now.
 - Questions must say *where to look*. Never ask an open "why do you think…" question
   without pointing at the output that answers it.
@@ -79,6 +86,8 @@ Modeled on howtocodeit.com's Rust guides, adapted for absolute beginners:
   trick." / "Nothing. Not a thing."). Rhetorical questions are fine when the next sentence
   answers them.
 - **Precise under the jokes.** Humor never replaces the exact term, command or number.
+- **A joke never replaces the reason.** If a line explains a choice ("h4 has no window"), state
+  the actual reason plainly; a quip can follow it, never stand in for it.
 - **Gotchas as titled callouts** with a concrete consequence ("If you do X, Y happens").
 
 ## Lab conventions

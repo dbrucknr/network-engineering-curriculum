@@ -720,7 +720,7 @@ eth1@if45        UP             <span class="m l3">192.168.0.1/24 10.30.0.1/24</
 <ol class="callouts">
 <li><span>1</span><span>The neighbor's IP address.</span></li>
 <li><span>2</span><span>The MAC h1 learned for it (<code>lladdr</code> = "link-layer address," another name for MAC). It matches the MAC in h2's own <code>ip -br link</code>. That's proof h1 and h2 talked.</span></li>
-<li><span>3</span><span>How fresh the entry is. <code>REACHABLE</code> = confirmed recently. Later it becomes <code>STALE</code>, meaning "re-check before relying on it." <code>INCOMPLETE</code> means "I asked and nobody answered." You'll see that one in step 12.</span></li>
+<li><span>3</span><span>How fresh the entry is. <code>REACHABLE</code> = confirmed recently. Later it becomes <code>STALE</code>, meaning "re-check before relying on it." <code>INCOMPLETE</code> means "I've asked, and I'm still waiting for an answer." (Lab 01 shows it giving up.)</span></li>
 </ol>
 </div>
 <div class="aside swe col">
